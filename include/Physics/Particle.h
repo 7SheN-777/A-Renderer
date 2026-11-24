@@ -15,6 +15,9 @@ public:
     Vec2f velocity;
     Vec2f acceleration;
 
+	// Accumulated force for the current time step
+    Vec2f force{ 0.0f, 0.0f };
+
     Particle2D(
         float Radius,
         float Mass,

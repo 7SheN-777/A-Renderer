@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Particle.h"
+#include "Spring.h"
 #include <vector>
 #include <memory>
 
@@ -15,11 +16,21 @@ public:
         bool IsStatic = false
     );
 
+    Spring* AddSpring(
+        Particle2D* A,
+        Particle2D* B,
+        float Stiffness,
+        float Damping = 0.0f
+    );
+
     void RemoveParticle(Particle2D* Particle);
     void Clear();
 
     size_t GetParticleCount() const;
     const Particle2D* GetParticle(size_t Index) const;
+
+    size_t GetSpringCount() const;
+    const Spring* GetSpring(size_t Index) const;
 
     // 更新物理世界，使用固定时间步长
     void Update(float DeltaTime);
@@ -35,8 +46,11 @@ public:
         return PhysicsAccumulator / FixedDeltaTime;
     }
 
+
+
 private:
     std::vector<std::unique_ptr<Particle2D>> Particles;
+    std::vector<std::unique_ptr<Spring>> Springs;
 
     Vec2f Gravity = Vec2f{ 0.0f, -980.0f };
 

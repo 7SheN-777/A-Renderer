@@ -129,7 +129,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="include\Physics\Particle.cpp" />
     <ClCompile Include="include\Platform\BaseWindow.cpp" />
     <ClCompile Include="include\Platform\FrameBuffer.cpp" />
     <ClCompile Include="main.cpp" />
@@ -142,6 +141,7 @@
     <ClInclude Include="include\Math\CoreMath.h" />
     <ClInclude Include="include\Math\Vertex.h" />
     <ClInclude Include="include\Physics\Particle.h" />
+    <ClInclude Include="include\Physics\Spring.h" />
     <ClInclude Include="include\Platform\BaseWindow.h" />
     <ClInclude Include="include\Platform\FrameBuffer.h" />
     <ClInclude Include="include\Renderer\Render.h" />

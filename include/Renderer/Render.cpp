@@ -152,6 +152,33 @@ DemoScene::DemoScene()
         1.0f,
         Vec2f{ 0.0f, 250.0f }
     );
+
+    Particle2D* ParticleA = m_physicsWorld.AddParticle(
+        10.0f,
+        1.0f,
+        Vec2f{ -100.0f, 200.0f }
+    );
+
+    Particle2D* ParticleB = m_physicsWorld.AddParticle(
+        10.0f,
+        1.0f,
+        Vec2f{ 200.0f, 200.0f }
+    );
+
+	// 创建弹簧，初始化成200.0f的静止长度
+    Spring* SpringInstance = m_physicsWorld.AddSpring(
+        ParticleA,
+        ParticleB,
+        20.0f,
+        0.5f
+    );
+
+    if (SpringInstance)
+    {
+        SpringInstance->RestLength = 200.0f;
+    }
+
+    m_physicsWorld.SetGravity(Vec2f{ 0.0f, 0.0f });
 }
 
 void DemoScene::Update(float DeltaTime)
@@ -177,6 +204,31 @@ void DemoScene::Draw(
         m_near.v[1],
         m_near.v[2]
     );
+
+    for (size_t i = 0; i < m_physicsWorld.GetSpringCount(); ++i)
+    {
+        const Spring* SpringInstance = m_physicsWorld.GetSpring(i);
+
+        if (!SpringInstance ||
+            !SpringInstance->ParticleA ||
+            !SpringInstance->ParticleB)
+        {
+            continue;
+        }
+
+        const Vec2f PositionA =
+            SpringInstance->ParticleA->GetInterpolatedPosition(Alpha);
+
+        const Vec2f PositionB =
+            SpringInstance->ParticleB->GetInterpolatedPosition(Alpha);
+
+        renderer.DrawLine(
+            PositionA,
+            PositionB,
+            0.1f,
+            Color{ 255, 255, 255, 255 }
+        );
+    }
 
     for (
         size_t i = 0;

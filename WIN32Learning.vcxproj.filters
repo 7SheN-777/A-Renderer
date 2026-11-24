@@ -30,9 +30,6 @@
     <ClCompile Include="include\Renderer\Rasterizer.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="include\Physics\Particle.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
     <ClCompile Include="include\Physics\PhysicsWorld.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
@@ -63,6 +60,9 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\PhysicsWorld.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Spring.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>
