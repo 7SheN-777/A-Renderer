@@ -1,6 +1,6 @@
+#include "PhysicsWorld.h"
 #include <algorithm>
 #include <utility>
-#include "PhysicsWorld.h"
 #include "Logger.h"
 
 Particle2D* PhysicsWorld::AddParticle(
@@ -46,6 +46,7 @@ void PhysicsWorld::RemoveParticle(Particle2D* Particle)
 void PhysicsWorld::Clear()
 {
     Particles.clear();
+    PhysicsAccumulator = 0.0f;
 }
 
 size_t PhysicsWorld::GetParticleCount() const
@@ -68,6 +69,21 @@ void PhysicsWorld::SetGravity(Vec2f NewGravity)
     Gravity = NewGravity;
 }
 
+void PhysicsWorld::Update(float DeltaTime)
+{
+    // 限制单帧时间，避免窗口卡顿后积累过多模拟任务
+    DeltaTime = std::min(DeltaTime, 0.1f);
+
+    PhysicsAccumulator += DeltaTime;
+
+    while (PhysicsAccumulator >= FixedDeltaTime)
+    {
+        Step(FixedDeltaTime);
+
+        PhysicsAccumulator -= FixedDeltaTime;
+    }
+}
+
 void PhysicsWorld::Step(float DeltaTime)
 {
     for (auto& Particle : Particles)
@@ -77,18 +93,16 @@ void PhysicsWorld::Step(float DeltaTime)
             continue;
         }
 
-        // Apply gravity
+        // 保存物理更新前的位置
+        Particle->previousPosition = Particle->position;
+
+        // 半隐式欧拉积分
         Particle->acceleration = Gravity;
 
-        // Semi-implicit Euler integration
         Particle->velocity += Particle->acceleration * DeltaTime;
+
         Particle->position += Particle->velocity * DeltaTime;
 
-        Log(
-            "Position: ",
-            Particle->position.x,
-            ", ",
-            Particle->position.y
-        );
+        Log("x:", Particle->position.x, " y:", Particle->position.y);
     }
 }

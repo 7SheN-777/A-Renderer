@@ -1,15 +1,12 @@
 #pragma once
 
 #include "Particle.h"
-
 #include <vector>
 #include <memory>
 
 class PhysicsWorld
 {
 public:
-
-    // Particle management
     Particle2D* AddParticle(
         float Radius,
         float Mass,
@@ -19,22 +16,33 @@ public:
     );
 
     void RemoveParticle(Particle2D* Particle);
-
     void Clear();
 
-    // Particle access
     size_t GetParticleCount() const;
-
     const Particle2D* GetParticle(size_t Index) const;
-    
+
+    // 更新物理世界，使用固定时间步长
+    void Update(float DeltaTime);
+
+    // 单次物理模拟
     void Step(float DeltaTime);
 
-    void SetGravity(Vec2f Gravity);
+    void SetGravity(Vec2f NewGravity);
+
+    // 获取当前渲染插值比例
+    float GetInterpolationAlpha() const
+    {
+        return PhysicsAccumulator / FixedDeltaTime;
+    }
 
 private:
-
     std::vector<std::unique_ptr<Particle2D>> Particles;
 
-private:
     Vec2f Gravity = Vec2f{ 0.0f, -980.0f };
+
+    // 固定物理步长：60Hz
+    static constexpr float FixedDeltaTime = 1.0f / 60.0f;
+
+    // 尚未执行物理模拟的累计时间
+    float PhysicsAccumulator = 0.0f;
 };

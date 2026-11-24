@@ -1,127 +1,210 @@
 #include "Render.h"
-#include <algorithm>
 #include <cmath>
-
+#include "Logger.h"
 // ---------------- Camera2D ----------------
 
-Vec2f Camera2D::WorldToScreen(Vec2f world, int screenWidth, int screenHeight) const
+Vec2f Camera2D::WorldToScreen(
+    Vec2f world,
+    int screenWidth,
+    int screenHeight
+) const
 {
-	const float dx = (world.x - center.x) * zoom;
-	const float dy = (world.y - center.y) * zoom;
+    const float dx = (world.x - center.x) * zoom;
+    const float dy = (world.y - center.y) * zoom;
 
-	return Vec2f{
-		float(screenWidth) * 0.5f + dx,
-		float(screenHeight) * 0.5f + (yUp ? -dy : dy)
-	};
+    return Vec2f{
+        float(screenWidth) * 0.5f + dx,
+        float(screenHeight) * 0.5f + (yUp ? -dy : dy)
+    };
 }
 
 // ---------------- Renderer ----------------
 
 void Renderer::BeginFrame(Color clearColor)
 {
-	if (!Ready()) return;
+    if (!Ready()) return;
 
-	FrameBuffer* fb = m_rasterizer.GetFrameBuffer();
-	fb->Clear(clearColor);
-	fb->ClearDepth();
+    FrameBuffer* fb = m_rasterizer.GetFrameBuffer();
+
+    fb->Clear(clearColor);
+    fb->ClearDepth();
 }
 
 Vertex Renderer::ToScreen(const Vertex2f& v) const
 {
-	const Vec2f s = WorldToScreen(v.position);
+    const Vec2f s = WorldToScreen(v.position);
 
-	Vertex out;
-	out.position = Vec2i{ int(roundf(s.x)), int(roundf(s.y)) };
-	out.depth = v.depth;
-	out.color = v.color;
-	return out;
+    Vertex out;
+
+    out.position = Vec2i{
+        int(roundf(s.x)),
+        int(roundf(s.y))
+    };
+
+    out.depth = v.depth;
+    out.color = v.color;
+
+    return out;
 }
 
-void Renderer::DrawLine(const Vertex2f& v0, const Vertex2f& v1)
+void Renderer::DrawLine(
+    const Vertex2f& v0,
+    const Vertex2f& v1
+)
 {
-	if (!Ready()) return;
-	m_rasterizer.DrawLine(ToScreen(v0), ToScreen(v1));
+    if (!Ready()) return;
+
+    m_rasterizer.DrawLine(
+        ToScreen(v0),
+        ToScreen(v1)
+    );
 }
 
-void Renderer::DrawLine(Vec2f a, Vec2f b, float depth, Color color)
+void Renderer::DrawLine(
+    Vec2f a,
+    Vec2f b,
+    float depth,
+    Color color
+)
 {
-	const Vertex2f v0{ a, depth, color };
-	const Vertex2f v1{ b, depth, color };
-	DrawLine(v0, v1);
+    const Vertex2f v0{ a, depth, color };
+    const Vertex2f v1{ b, depth, color };
+
+    DrawLine(v0, v1);
 }
 
-void Renderer::DrawDisc(Vec2f centerWorld, float radius, float depth, Color color)
+void Renderer::DrawDisc(
+    Vec2f centerWorld,
+    float radius,
+    float depth,
+    Color color
+)
 {
-	if (!Ready()) return;
+    if (!Ready()) return;
 
-	// 半径同样要跟着相机缩放，否则拉远后点会显得过大
-	const Vec2f c = WorldToScreen(centerWorld);
-	m_rasterizer.DrawDisc(c, radius * m_camera.zoom, depth, color);
+    const Vec2f c = WorldToScreen(centerWorld);
+
+    m_rasterizer.DrawDisc(
+        c,
+        radius * m_camera.zoom,
+        depth,
+        color
+    );
 }
 
-void Renderer::DrawTriangle(const Vertex2f& v0, const Vertex2f& v1, const Vertex2f& v2)
+void Renderer::DrawTriangle(
+    const Vertex2f& v0,
+    const Vertex2f& v1,
+    const Vertex2f& v2
+)
 {
-	if (!Ready()) return;
-	m_rasterizer.DrawTriangle(ToScreen(v0), ToScreen(v1), ToScreen(v2));
+    if (!Ready()) return;
+
+    m_rasterizer.DrawTriangle(
+        ToScreen(v0),
+        ToScreen(v1),
+        ToScreen(v2)
+    );
 }
 
 // ---------------- DemoScene ----------------
 
 DemoScene::DemoScene()
 {
-	// 世界坐标：原点在屏幕中心，Y 轴向上
-	m_far.v[0] = Vertex2f{ Vec2f{ -300.0f,  200.0f }, 0.6f, Color{ 0, 0, 255, 255 } };
-	m_far.v[1] = Vertex2f{ Vec2f{  250.0f,  200.0f }, 0.6f, Color{ 0, 0, 255, 255 } };
-	m_far.v[2] = Vertex2f{ Vec2f{    0.0f, -250.0f }, 0.6f, Color{ 0, 0, 255, 255 } };
+    m_far.v[0] = Vertex2f{
+        Vec2f{ -300.0f, 200.0f },
+        0.6f,
+        Color{ 0, 0, 255, 255 }
+    };
 
-	m_near.v[0] = Vertex2f{ Vec2f{ -180.0f,  120.0f }, 0.2f, Color{ 255, 0, 0, 255 } };
-	m_near.v[1] = Vertex2f{ Vec2f{  180.0f,  120.0f }, 0.5f, Color{ 255, 0, 0, 255 } };
-	m_near.v[2] = Vertex2f{ Vec2f{    0.0f, -180.0f }, 0.8f, Color{ 255, 0, 0, 255 } };
+    m_far.v[1] = Vertex2f{
+        Vec2f{ 250.0f, 200.0f },
+        0.6f,
+        Color{ 0, 0, 255, 255 }
+    };
 
-	m_physicsWorld.AddParticle(
-		10.0f,
-		1.0f,
-		Vec2f{ 0.0f, 250.0f }
-	);
+    m_far.v[2] = Vertex2f{
+        Vec2f{ 0.0f, -250.0f },
+        0.6f,
+        Color{ 0, 0, 255, 255 }
+    };
+
+    m_near.v[0] = Vertex2f{
+        Vec2f{ -180.0f, 120.0f },
+        0.2f,
+        Color{ 255, 0, 0, 255 }
+    };
+
+    m_near.v[1] = Vertex2f{
+        Vec2f{ 180.0f, 120.0f },
+        0.5f,
+        Color{ 255, 0, 0, 255 }
+    };
+
+    m_near.v[2] = Vertex2f{
+        Vec2f{ 0.0f, -180.0f },
+        0.8f,
+        Color{ 255, 0, 0, 255 }
+    };
+
+    m_physicsWorld.AddParticle(
+        10.0f,
+        1.0f,
+        Vec2f{ 0.0f, 250.0f }
+    );
 }
 
-void DemoScene::Update(float deltaTime)
+void DemoScene::Update(float DeltaTime)
 {
-	// 限制单帧时间，避免窗口卡顿后物理模拟突然执行大量步数
-	deltaTime = std::min(deltaTime, 0.1f);
-
-	m_physicsAccumulator += deltaTime;
-
-	while (m_physicsAccumulator >= FixedDeltaTime)
-	{
-		m_physicsWorld.Step(FixedDeltaTime);
-		m_physicsAccumulator -= FixedDeltaTime;
-	}
+    m_physicsWorld.Update(DeltaTime);
 }
 
-void DemoScene::Draw(Renderer& renderer) const
+void DemoScene::Draw(
+    Renderer& renderer,
+    float Alpha
+) const
 {
-	if (!renderer.Ready()) return;
+    if (!renderer.Ready()) return;
 
-	// 两个三角形：验证重心插值深度与深度测试
-	renderer.DrawTriangle(m_far.v[0], m_far.v[1], m_far.v[2]);
-	renderer.DrawTriangle(m_near.v[0], m_near.v[1], m_near.v[2]);
+    renderer.DrawTriangle(
+        m_far.v[0],
+        m_far.v[1],
+        m_far.v[2]
+    );
 
-	// 绘制物理粒子
-	for (size_t i = 0; i < m_physicsWorld.GetParticleCount(); ++i)
-	{
-		const Particle2D* particle = m_physicsWorld.GetParticle(i);
+    renderer.DrawTriangle(
+        m_near.v[0],
+        m_near.v[1],
+        m_near.v[2]
+    );
 
-		if (!particle)
-		{
-			continue;
-		}
+    for (
+        size_t i = 0;
+        i < m_physicsWorld.GetParticleCount();
+        ++i
+        )
+    {
+        const Particle2D* particle =
+            m_physicsWorld.GetParticle(i);
 
-		renderer.DrawDisc(
-			particle->position,
-			particle->radius,
-			0.1f,
-			Color{ 255, 255, 0, 255 }
-		);
-	}
+        if (!particle) continue;
+
+        const Vec2f renderPosition =
+            particle->GetInterpolatedPosition(Alpha);
+
+
+        Log(
+            "Alpha: ", Alpha,
+            " Previous: ", particle->previousPosition.y,
+            " Current: ", particle->position.y,
+            " Render: ", renderPosition.y
+        );
+
+        renderer.DrawDisc(
+            renderPosition,
+            particle->radius,
+            0.1f,
+            Color{ 255, 255, 0, 255 }
+        );
+    }
 }

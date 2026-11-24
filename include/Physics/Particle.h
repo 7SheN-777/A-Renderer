@@ -10,6 +10,7 @@ public:
     bool bIsStatic;
 
     // Physical state
+    Vec2f previousPosition;
     Vec2f position;
     Vec2f velocity;
     Vec2f acceleration;
@@ -25,9 +26,17 @@ public:
         : radius(Radius),
         mass(Mass),
         bIsStatic(IsStatic),
+        previousPosition(Position),
         position(Position),
         velocity(Velocity),
         acceleration(Acceleration)
     {
+    }
+
+    // 获取插值后的位置
+    Vec2f GetInterpolatedPosition(float Alpha) const
+    {
+        return previousPosition +
+            (position - previousPosition) * Alpha;
     }
 };

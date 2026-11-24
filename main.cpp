@@ -47,18 +47,25 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 			DispatchMessage(&msg);
 		}
 
+		// 计算真实帧间隔
 		QueryPerformanceCounter(&now);
-		float deltaTime = float(now.QuadPart - prev.QuadPart) / float(freq.QuadPart);
+
+		float deltaTime =
+			float(now.QuadPart - prev.QuadPart) /
+			float(freq.QuadPart);
+
 		prev = now;
 
-		// 限制单帧时间，避免窗口拖动或断点导致时间跳变
-		deltaTime = std::min(deltaTime, 0.1f);
-
-		// Scene 按真实帧时间更新
+		// 更新场景
 		scene.Update(deltaTime);
 
+		// 获取物理世界的插值比例
+		const float Alpha = scene.GetInterpolationAlpha();
+
+		// 绘制
 		renderer.BeginFrame(clearColor);
-		scene.Draw(renderer);
+
+		scene.Draw(renderer, Alpha);
 
 		window.Present(fb);
 	}
