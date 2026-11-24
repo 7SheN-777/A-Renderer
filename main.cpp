@@ -15,20 +15,25 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
 	RECT rc;
 	GetClientRect(window.GetHWND(), &rc);
-	int w = rc.right - rc.left;
-	int h = rc.bottom - rc.top;
 
-	FrameBuffer fb(w, h);
+	FrameBuffer fb(rc.right - rc.left, rc.bottom - rc.top);
 	window.SetFrameBuffer(&fb);
 
-	LARGE_INTEGER freq, start, now;
-	QueryPerformanceFrequency(&freq);
-	QueryPerformanceCounter(&start);
+	// 渲染器持有画布与相机；场景只负责数据与每帧更新
+	Renderer renderer;
+	renderer.Attach(&fb);
 
+	DemoScene scene;
+
+	LARGE_INTEGER freq, prev, now;
+	QueryPerformanceFrequency(&freq);
+	QueryPerformanceCounter(&prev);
+
+	const Color clearColor{ 30, 30, 30, 255 };
 	bool running = true;
 
 	MSG msg = {};
-	
+
 	while (running)
 	{
 		while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
@@ -43,9 +48,20 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 		}
 
 		QueryPerformanceCounter(&now);
-		float time = float(now.QuadPart - start.QuadPart) / float(freq.QuadPart);
+		float deltaTime = float(now.QuadPart - prev.QuadPart) / float(freq.QuadPart);
+		prev = now;
 
-		Render(fb, time);
+		// 拖动窗口或断点后 dt 会突然很大，钳制一下避免后续物理跳变
+		if (deltaTime > 0.1f)
+		{
+			deltaTime = 0.1f;
+		}
+
+		scene.Update(deltaTime);
+
+		renderer.BeginFrame(clearColor);
+		scene.Draw(renderer);
+
 		window.Present(fb);
 	}
 

@@ -80,6 +80,25 @@ inline Vec3f operator*(const Vec3f a, float b) { return Vec3f{ a.x * b, a.y * b,
 inline Vec3f operator*(float b, const Vec3f a) { return Vec3f{ a.x * b, a.y * b, a.z * b }; }
 inline Vec3f operator/(const Vec3f a, float b) { return Vec3f{ a.x / b, a.y / b, a.z / b }; }
 
+// ---------------- Vec2f 运算（物理计算会大量用到） ----------------
+// 说明：Vec2f 原本只有二元 operator-，补全其余重载
+inline Vec2f operator+(const Vec2f a, const Vec2f b) { return Vec2f{ a.x + b.x, a.y + b.y }; }
+inline Vec2f operator*(const Vec2f a, float b) { return Vec2f{ a.x * b, a.y * b }; }
+inline Vec2f operator*(float b, const Vec2f a) { return Vec2f{ a.x * b, a.y * b }; }
+inline Vec2f operator/(const Vec2f a, float b) { return Vec2f{ a.x / b, a.y / b }; }
+inline Vec2f operator-(const Vec2f a) { return Vec2f{ -a.x, -a.y }; }
+
+inline Vec2f& operator+=(Vec2f& a, const Vec2f b) { a.x += b.x; a.y += b.y; return a; }
+inline Vec2f& operator-=(Vec2f& a, const Vec2f b) { a.x -= b.x; a.y -= b.y; return a; }
+inline Vec2f& operator*=(Vec2f& a, float b) { a.x *= b; a.y *= b; return a; }
+inline Vec2f& operator/=(Vec2f& a, float b) { a.x /= b; a.y /= b; return a; }
+
+// 平方长度，比 Length 少一次开方，做距离比较/能量统计时更合适
+inline float LengthSq(Vec2f v) { return Dot(v, v); }
+inline Vec2f Zero2f() { return Vec2f{ 0.0f, 0.0f }; }
+inline Vec2f Lerp(Vec2f a, Vec2f b, float t) { return a + (b - a) * t; }
+
+
 inline Vec4f Multiply(const Mat4x4& m, const Vec4f& v) { 
 	return {
 		m.rows[0][0] * v.x + m.rows[0][1] * v.y + m.rows[0][2] * v.z + m.rows[0][3] * v.w,
