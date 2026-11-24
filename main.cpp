@@ -51,12 +51,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 		float deltaTime = float(now.QuadPart - prev.QuadPart) / float(freq.QuadPart);
 		prev = now;
 
-		// 拖动窗口或断点后 dt 会突然很大，钳制一下避免后续物理跳变
-		if (deltaTime > 0.1f)
-		{
-			deltaTime = 0.1f;
-		}
+		// 限制单帧时间，避免窗口拖动或断点导致时间跳变
+		deltaTime = std::min(deltaTime, 0.1f);
 
+		// Scene 按真实帧时间更新
 		scene.Update(deltaTime);
 
 		renderer.BeginFrame(clearColor);

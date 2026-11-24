@@ -1,5 +1,5 @@
 #include "Render.h"
-
+#include <algorithm>
 #include <cmath>
 
 // ---------------- Camera2D ----------------
@@ -67,8 +67,7 @@ void Renderer::DrawTriangle(const Vertex2f& v0, const Vertex2f& v1, const Vertex
 
 // ---------------- DemoScene ----------------
 
-DemoScene::DemoScene():
-	test(8, 1.0f, Vec2f{ -100.0f, 150.0f }, Vec2f{ 0.0f, 0.0f }, Vec2f{ 0.0f, -9.8f })
+DemoScene::DemoScene()
 {
 	// 世界坐标：原点在屏幕中心，Y 轴向上
 	m_far.v[0] = Vertex2f{ Vec2f{ -300.0f,  200.0f }, 0.6f, Color{ 0, 0, 255, 255 } };
@@ -78,12 +77,26 @@ DemoScene::DemoScene():
 	m_near.v[0] = Vertex2f{ Vec2f{ -180.0f,  120.0f }, 0.2f, Color{ 255, 0, 0, 255 } };
 	m_near.v[1] = Vertex2f{ Vec2f{  180.0f,  120.0f }, 0.5f, Color{ 255, 0, 0, 255 } };
 	m_near.v[2] = Vertex2f{ Vec2f{    0.0f, -180.0f }, 0.8f, Color{ 255, 0, 0, 255 } };
+
+	m_physicsWorld.AddParticle(
+		10.0f,
+		1.0f,
+		Vec2f{ 0.0f, 250.0f }
+	);
 }
 
 void DemoScene::Update(float deltaTime)
 {
-	// 预留：后续在这里推进物理积分
-	test.Update(deltaTime);
+	// 限制单帧时间，避免窗口卡顿后物理模拟突然执行大量步数
+	deltaTime = std::min(deltaTime, 0.1f);
+
+	m_physicsAccumulator += deltaTime;
+
+	while (m_physicsAccumulator >= FixedDeltaTime)
+	{
+		m_physicsWorld.Step(FixedDeltaTime);
+		m_physicsAccumulator -= FixedDeltaTime;
+	}
 }
 
 void DemoScene::Draw(Renderer& renderer) const
@@ -94,6 +107,21 @@ void DemoScene::Draw(Renderer& renderer) const
 	renderer.DrawTriangle(m_far.v[0], m_far.v[1], m_far.v[2]);
 	renderer.DrawTriangle(m_near.v[0], m_near.v[1], m_near.v[2]);
 
-	renderer.DrawDisc(test.position, float(test.radius), 0.05f,
-		Color{ 255, 170, 60, 255 });
+	// 绘制物理粒子
+	for (size_t i = 0; i < m_physicsWorld.GetParticleCount(); ++i)
+	{
+		const Particle2D* particle = m_physicsWorld.GetParticle(i);
+
+		if (!particle)
+		{
+			continue;
+		}
+
+		renderer.DrawDisc(
+			particle->position,
+			particle->radius,
+			0.1f,
+			Color{ 255, 255, 0, 255 }
+		);
+	}
 }

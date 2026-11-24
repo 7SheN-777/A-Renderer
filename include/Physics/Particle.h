@@ -4,23 +4,30 @@
 class Particle2D
 {
 public:
-	int radius;
-	float mass;
-	Vec2f position;
-	Vec2f velocity;
-	Vec2f acceleration;
+    // Physical properties
+    float radius;
+    float mass;
+    bool bIsStatic;
 
-	Particle2D(int Radius, float Mass, Vec2f Position, Vec2f Velocity, Vec2f Acceleration)
-		: radius(Radius), mass(Mass), position(Position), velocity(Velocity), acceleration(Acceleration)
-	{}
+    // Physical state
+    Vec2f position;
+    Vec2f velocity;
+    Vec2f acceleration;
 
-	void Update(float deltaTime)
-	{
-		// Update velocity based on acceleration
-		velocity.x += acceleration.x * deltaTime;
-		velocity.y += acceleration.y * deltaTime;
-		// Update position based on velocity
-		position.x += velocity.x * deltaTime;
-		position.y += velocity.y * deltaTime;
-	}
+    Particle2D(
+        float Radius,
+        float Mass,
+        Vec2f Position,
+        Vec2f Velocity = Vec2f{ 0.0f, 0.0f },
+        Vec2f Acceleration = Vec2f{ 0.0f, 0.0f },
+        bool IsStatic = false
+    )
+        : radius(Radius),
+        mass(Mass),
+        bIsStatic(IsStatic),
+        position(Position),
+        velocity(Velocity),
+        acceleration(Acceleration)
+    {
+    }
 };

@@ -3,7 +3,7 @@
 #include "Rasterizer.h"
 #include "CoreMath.h"
 #include "Vertex.h"
-#include "Particle.h"
+#include "PhysicsWorld.h"
 
 // 2D 相机：负责世界坐标 -> 屏幕坐标
 // 默认 center = (0,0)、zoom = 1、yUp = true，即世界原点在屏幕中心、Y 轴向上
@@ -80,8 +80,11 @@ private:
 		Vertex2f v[3];
 	};
 
-	Triangle m_far;      // 原来的 farA / farB / farC
-	Triangle m_near;     // 原来的 nearA / nearB / nearC
+	Triangle m_far;
+	Triangle m_near;
 
-	Particle2D test;
+	PhysicsWorld m_physicsWorld;
+
+	static constexpr float FixedDeltaTime = 1.0f / 60.0f;
+	float m_physicsAccumulator = 0.0f;
 };
