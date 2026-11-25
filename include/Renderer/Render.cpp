@@ -2,6 +2,7 @@
 #include <cmath>
 #include "Logger.h"
 #include <random>
+#include "Integrator/ForwardEuler.h"
 // ---------------- Camera2D ----------------
 
 Vec2f Camera2D::WorldToScreen(
@@ -124,6 +125,10 @@ Rect2f Renderer::GetWorldBounds() const
 
 DemoScene::DemoScene()
 {
+    m_physicsWorld.SetIntegrator(
+        std::make_unique<ForwardEuler>()
+    );
+
     m_physicsWorld.SetGravity(Vec2f{ 0.0f, -980.0f });
     m_physicsWorld.SetRestitution(0.8f);
 
@@ -176,43 +181,6 @@ void DemoScene::Draw(
 ) const
 {
     if (!renderer.Ready()) return;
-
-    renderer.DrawTriangle(
-        m_far.v[0],
-        m_far.v[1],
-        m_far.v[2]
-    );
-
-    renderer.DrawTriangle(
-        m_near.v[0],
-        m_near.v[1],
-        m_near.v[2]
-    );
-
-    for (size_t i = 0; i < m_physicsWorld.GetSpringCount(); ++i)
-    {
-        const Spring* SpringInstance = m_physicsWorld.GetSpring(i);
-
-        if (!SpringInstance ||
-            !SpringInstance->ParticleA ||
-            !SpringInstance->ParticleB)
-        {
-            continue;
-        }
-
-        const Vec2f PositionA =
-            SpringInstance->ParticleA->GetInterpolatedPosition(Alpha);
-
-        const Vec2f PositionB =
-            SpringInstance->ParticleB->GetInterpolatedPosition(Alpha);
-
-        renderer.DrawLine(
-            PositionA,
-            PositionB,
-            0.1f,
-            Color{ 255, 255, 255, 255 }
-        );
-    }
 
     for (
         size_t i = 0;

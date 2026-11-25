@@ -135,6 +135,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="include\Physics\Integrator\Integrator.h" />
     <ClCompile Include="include\Platform\BaseWindow.cpp" />
     <ClCompile Include="include\Platform\FrameBuffer.cpp" />
     <ClCompile Include="main.cpp" />
@@ -146,6 +147,9 @@
     <ClInclude Include="include\Log\Logger.h" />
     <ClInclude Include="include\Math\CoreMath.h" />
     <ClInclude Include="include\Math\Vertex.h" />
+    <ClInclude Include="include\Physics\Integrator\BackwardEuler.h" />
+    <ClInclude Include="include\Physics\Integrator\ForwardEuler.h" />
+    <ClInclude Include="include\Physics\Integrator\SemiImplicitEuler.h" />
     <ClInclude Include="include\Physics\Particle.h" />
     <ClInclude Include="include\Physics\Spring.h" />
     <ClInclude Include="include\Platform\BaseWindow.h" />

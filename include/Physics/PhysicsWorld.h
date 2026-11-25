@@ -2,8 +2,11 @@
 
 #include "Particle.h"
 #include "Spring.h"
+#include "Integrator/SemiImplicitEuler.h"
+
 #include <vector>
 #include <memory>
+#include <utility>
 
 struct ParticleContact
 {
@@ -18,6 +21,8 @@ struct ParticleContact
 class PhysicsWorld
 {
 public:
+    PhysicsWorld();
+
     Particle2D* AddParticle(
         float Radius,
         float Mass,
@@ -63,6 +68,9 @@ public:
 
     bool DetectCollision(Particle2D* A, Particle2D* B, ParticleContact& Contact);
 
+	// 动态设置积分器
+    void SetIntegrator(std::unique_ptr<Integrator> NewIntegrator);
+
 private:
     void ResolveCollisionPosition(const ParticleContact& Contact);
     void ResolveCollisionVelocity(const ParticleContact& Contact);
@@ -83,5 +91,8 @@ private:
     Rect2f Bounds{};
 
 	// 碰撞迭代次数，越高越精确，但性能开销也越大
-    int CollisionIterations = 8;
+    int CollisionIterations = 1;
+
+	// 积分器
+    std::unique_ptr<Integrator> IntegratorMethod;
 };

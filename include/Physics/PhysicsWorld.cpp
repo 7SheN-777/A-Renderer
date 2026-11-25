@@ -4,6 +4,11 @@
 #include <utility>
 #include "Logger.h"
 
+PhysicsWorld::PhysicsWorld()
+{
+    IntegratorMethod = std::make_unique<SemiImplicitEuler>();
+}
+
 Particle2D* PhysicsWorld::AddParticle(
     float Radius,
     float Mass,
@@ -168,12 +173,7 @@ void PhysicsWorld::Step(float DeltaTime)
         // 重力作为力加入
         Particle->force += Gravity * Particle->mass;
 
-        // 根据牛顿第二定律计算加速度
-        Particle->acceleration = Particle->force / Particle->mass;
-
-        // 半隐式欧拉
-        Particle->velocity += Particle->acceleration * DeltaTime;
-        Particle->position += Particle->velocity * DeltaTime;
+        IntegratorMethod->Integrate(*Particle, DeltaTime);
     }
 
     // 4. 粒子之间的碰撞检测与响应
@@ -307,6 +307,14 @@ bool PhysicsWorld::DetectCollision(
     }
 
     return true;
+}
+
+void PhysicsWorld::SetIntegrator(std::unique_ptr<Integrator> NewIntegrator)
+{
+    if (NewIntegrator)
+    {
+        IntegratorMethod = std::move(NewIntegrator);
+    }
 }
 
 void PhysicsWorld::ResolveCollisionPosition(const ParticleContact& Contact)
