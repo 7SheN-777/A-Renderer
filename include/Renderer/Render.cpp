@@ -1,6 +1,7 @@
 #include "Render.h"
 #include <cmath>
 #include "Logger.h"
+#include <random>
 // ---------------- Camera2D ----------------
 
 Vec2f Camera2D::WorldToScreen(
@@ -123,75 +124,39 @@ Rect2f Renderer::GetWorldBounds() const
 
 DemoScene::DemoScene()
 {
-    m_far.v[0] = Vertex2f{
-        Vec2f{ -300.0f, 200.0f },
-        0.6f,
-        Color{ 0, 0, 255, 255 }
-    };
+    m_physicsWorld.SetGravity(Vec2f{ 0.0f, -980.0f });
+    m_physicsWorld.SetRestitution(0.8f);
 
-    m_far.v[1] = Vertex2f{
-        Vec2f{ 250.0f, 200.0f },
-        0.6f,
-        Color{ 0, 0, 255, 255 }
-    };
+    // 随机数生成器
+    std::random_device rd;
+    std::mt19937 Generator(rd());
 
-    m_far.v[2] = Vertex2f{
-        Vec2f{ 0.0f, -250.0f },
-        0.6f,
-        Color{ 0, 0, 255, 255 }
-    };
+    std::uniform_real_distribution<float> RadiusDist(10.0f, 25.0f);
+    std::uniform_real_distribution<float> MassDist(1.0f, 3.0f);
+    std::uniform_real_distribution<float> VelocityDist(-200.0f, 200.0f);
 
-    m_near.v[0] = Vertex2f{
-        Vec2f{ -180.0f, 120.0f },
-        0.2f,
-        Color{ 255, 0, 0, 255 }
-    };
-
-    m_near.v[1] = Vertex2f{
-        Vec2f{ 180.0f, 120.0f },
-        0.5f,
-        Color{ 255, 0, 0, 255 }
-    };
-
-    m_near.v[2] = Vertex2f{
-        Vec2f{ 0.0f, -180.0f },
-        0.8f,
-        Color{ 255, 0, 0, 255 }
-    };
-
-    m_physicsWorld.AddParticle(
-        10.0f,
-        1.0f,
-        Vec2f{ 0.0f, 250.0f },
-		Vec2f{ 100.0f, 0.0f }
-    );
-
-    Particle2D* ParticleA = m_physicsWorld.AddParticle(
-        10.0f,
-        1.0f,
-        Vec2f{ -100.0f, 200.0f }
-    );
-
-    Particle2D* ParticleB = m_physicsWorld.AddParticle(
-        10.0f,
-        1.0f,
-        Vec2f{ 200.0f, 200.0f }
-    );
-
-	// 创建弹簧，初始化成200.0f的静止长度
-    Spring* SpringInstance = m_physicsWorld.AddSpring(
-        ParticleA,
-        ParticleB,
-        20.0f,
-        0.5f
-    );
-
-    if (SpringInstance)
+    for (int i = 0; i < 20; ++i)
     {
-        SpringInstance->RestLength = 200.0f;
-    }
+        const float Radius = RadiusDist(Generator);
+        const float Mass = MassDist(Generator);
 
-    m_physicsWorld.SetGravity(Vec2f{ 0.0f, -200.0f });
+        const Vec2f Position{
+            -250.0f + (i % 5) * 100.0f,
+            100.0f + (i / 5) * 70.0f
+        };
+
+        const Vec2f Velocity{
+            VelocityDist(Generator),
+            VelocityDist(Generator)
+        };
+
+        m_physicsWorld.AddParticle(
+            Radius,
+            Mass,
+            Position,
+            Velocity
+        );
+    }
 }
 
 void DemoScene::Update(float DeltaTime)

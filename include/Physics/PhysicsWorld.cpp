@@ -1,4 +1,5 @@
 #include "PhysicsWorld.h"
+#include <cmath>
 #include <algorithm>
 #include <utility>
 #include "Logger.h"
@@ -175,12 +176,43 @@ void PhysicsWorld::Step(float DeltaTime)
         Particle->position += Particle->velocity * DeltaTime;
     }
 
+    // 4. 粒子之间的碰撞检测与响应
+    // 4. 多轮粒子碰撞求解
+    for (int Iteration = 0; Iteration < CollisionIterations; ++Iteration)
+    {
+        for (size_t i = 0; i < Particles.size(); ++i)
+        {
+            for (size_t j = i + 1; j < Particles.size(); ++j)
+            {
+                Particle2D* A = Particles[i].get();
+                Particle2D* B = Particles[j].get();
+
+                if (A->bIsStatic && B->bIsStatic)
+                    continue;
+
+                ParticleContact Contact;
+
+                if (DetectCollision(A, B, Contact))
+                {
+                    ResolveCollisionPosition(Contact);
+                    ResolveCollisionVelocity(Contact);
+                }
+            }
+        }
+    }
+
+    // 5. 处理粒子与窗口边界的碰撞
     SolveBoundaryCollisions();
 }
 
 void PhysicsWorld::SetBounds(const Rect2f& NewBounds)
 {
     Bounds = NewBounds;
+}
+
+void PhysicsWorld::SetRestitution(float Value)
+{
+	Restitution = std::clamp(Value, 0.0f, 1.0f);
 }
 
 void PhysicsWorld::SolveBoundaryCollisions()
@@ -240,4 +272,96 @@ void PhysicsWorld::SolveBoundaryCollisions()
                 Particle->velocity.y = -Particle->velocity.y * Restitution;
         }
     }
+}
+
+bool PhysicsWorld::DetectCollision(
+    Particle2D* A,
+    Particle2D* B,
+    ParticleContact& Contact)
+{
+    const Vec2f Delta = B->position - A->position;
+    const float DistanceSquared = Dot(Delta, Delta);
+
+    const float RadiusSum = A->radius + B->radius;
+
+    if (DistanceSquared >= RadiusSum * RadiusSum)
+        return false;
+
+    const float Distance = std::sqrt(DistanceSquared);
+
+    Contact.ParticleA = A;
+    Contact.ParticleB = B;
+
+    if (DistanceSquared <= 1e-12f)
+    {
+        // 两个圆心重合，无法通过位置差计算法线
+        Contact.Normal = Vec2f{ 1.0f, 0.0f };
+        Contact.Penetration = RadiusSum;
+    }
+    else
+    {
+        const float Distance = std::sqrt(DistanceSquared);
+
+        Contact.Normal = Delta / Distance;
+        Contact.Penetration = RadiusSum - Distance;
+    }
+
+    return true;
+}
+
+void PhysicsWorld::ResolveCollisionPosition(const ParticleContact& Contact)
+{
+    Particle2D* A = Contact.ParticleA;
+    Particle2D* B = Contact.ParticleB;
+
+    const float InvMassA = A->bIsStatic ? 0.0f : 1.0f / A->mass;
+    const float InvMassB = B->bIsStatic ? 0.0f : 1.0f / B->mass;
+
+    const float InvMassSum = InvMassA + InvMassB;
+
+    if (InvMassSum <= 0.0f)
+        return;
+
+    // 将穿透距离按照质量比例分配给两个粒子
+    const Vec2f Correction =
+        Contact.Normal * (Contact.Penetration / InvMassSum);
+
+    A->position -= Correction * InvMassA;
+    B->position += Correction * InvMassB;
+}
+
+void PhysicsWorld::ResolveCollisionVelocity(const ParticleContact& Contact)
+{
+    Particle2D* A = Contact.ParticleA;
+    Particle2D* B = Contact.ParticleB;
+
+    const float InvMassA = A->bIsStatic ? 0.0f : 1.0f / A->mass;
+    const float InvMassB = B->bIsStatic ? 0.0f : 1.0f / B->mass;
+
+    const float InvMassSum = InvMassA + InvMassB;
+
+    if (InvMassSum <= 0.0f)
+        return;
+
+    // 计算相对速度
+    const Vec2f RelativeVelocity = B->velocity - A->velocity;
+
+    // 相对速度在碰撞法线方向上的分量
+    const float NormalVelocity = Dot(RelativeVelocity, Contact.Normal);
+
+    // 如果两个粒子正在分离，则不需要施加冲量
+    if (NormalVelocity >= 0.0f)
+        return;
+
+    // 恢复系数取两个粒子中较小的值
+    const float E = Restitution;
+
+    // 计算冲量大小
+    const float J = -(1.0f + E) * NormalVelocity / InvMassSum;
+
+    const Vec2f Impulse = Contact.Normal * J;
+
+    // 更新两个粒子的速度
+    A->velocity -= Impulse * InvMassA;
+    B->velocity += Impulse * InvMassB;
 }

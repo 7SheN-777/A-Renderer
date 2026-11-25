@@ -5,6 +5,16 @@
 #include <vector>
 #include <memory>
 
+struct ParticleContact
+{
+    Particle2D* ParticleA = nullptr;
+    Particle2D* ParticleB = nullptr;
+
+    Vec2f Normal{ 0.0f, 0.0f };
+
+    float Penetration = 0.0f;
+};
+
 class PhysicsWorld
 {
 public:
@@ -51,9 +61,12 @@ public:
     void SetRestitution(float Value);
     void SolveBoundaryCollisions();
 
-    
+    bool DetectCollision(Particle2D* A, Particle2D* B, ParticleContact& Contact);
 
 private:
+    void ResolveCollisionPosition(const ParticleContact& Contact);
+    void ResolveCollisionVelocity(const ParticleContact& Contact);
+
     std::vector<std::unique_ptr<Particle2D>> Particles;
     std::vector<std::unique_ptr<Spring>> Springs;
 
@@ -68,4 +81,7 @@ private:
 	// 物理边界
 	float Restitution = 0.8f;// 恢复系数
     Rect2f Bounds{};
+
+	// 碰撞迭代次数，越高越精确，但性能开销也越大
+    int CollisionIterations = 8;
 };
