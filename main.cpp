@@ -57,7 +57,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 		prev = now;
 
 		// 更新场景
-		scene.Update(deltaTime);
+		scene.Update(deltaTime, renderer.GetWorldBounds());
 
 		// 获取物理世界的插值比例
 		const float Alpha = scene.GetInterpolationAlpha();

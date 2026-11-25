@@ -112,6 +112,8 @@ void PhysicsWorld::SetGravity(Vec2f NewGravity)
     Gravity = NewGravity;
 }
 
+
+
 void PhysicsWorld::Update(float DeltaTime)
 {
     // 限制单帧时间，避免窗口卡顿后积累过多模拟任务
@@ -171,5 +173,71 @@ void PhysicsWorld::Step(float DeltaTime)
         // 半隐式欧拉
         Particle->velocity += Particle->acceleration * DeltaTime;
         Particle->position += Particle->velocity * DeltaTime;
+    }
+
+    SolveBoundaryCollisions();
+}
+
+void PhysicsWorld::SetBounds(const Rect2f& NewBounds)
+{
+    Bounds = NewBounds;
+}
+
+void PhysicsWorld::SolveBoundaryCollisions()
+{
+    for (auto& Particle : Particles)
+    {
+        if (Particle->bIsStatic)
+        {
+            continue;
+        }
+
+        const float MinX = Bounds.MinX + Particle->radius;
+        const float MaxX = Bounds.MaxX - Particle->radius;
+
+        // 左边界
+        if (Particle->position.x < MinX)
+        {
+            Particle->position.x = MinX;
+
+            if (Particle->velocity.x < 0.0f)
+            {
+                Particle->velocity.x =
+                    -Particle->velocity.x * Restitution;
+            }
+        }
+
+        // 右边界
+        if (Particle->position.x > MaxX)
+        {
+            Particle->position.x = MaxX;
+
+            if (Particle->velocity.x > 0.0f)
+            {
+                Particle->velocity.x =
+                    -Particle->velocity.x * Restitution;
+            }
+        }
+
+        const float MinY = Bounds.MinY + Particle->radius;
+        const float MaxY = Bounds.MaxY - Particle->radius;
+
+        // 下边界
+        if (Particle->position.y < MinY)
+        {
+            Particle->position.y = MinY;
+
+            if (Particle->velocity.y < 0.0f)
+                Particle->velocity.y = -Particle->velocity.y * Restitution;
+        }
+
+        // 上边界
+        if (Particle->position.y > MaxY)
+        {
+            Particle->position.y = MaxY;
+
+            if (Particle->velocity.y > 0.0f)
+                Particle->velocity.y = -Particle->velocity.y * Restitution;
+        }
     }
 }

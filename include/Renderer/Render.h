@@ -91,6 +91,8 @@ public:
         const Vertex2f& v2
     );
 
+    Rect2f GetWorldBounds() const;
+
 private:
     Vertex ToScreen(const Vertex2f& v) const;
 
@@ -105,6 +107,11 @@ public:
     virtual ~Scene() = default;
 
     virtual void Update(float DeltaTime) = 0;
+
+    virtual void Update(float DeltaTime, const Rect2f& WorldBounds)
+    {
+        Update(DeltaTime);
+    }
 
     virtual void Draw(
         Renderer& renderer,
@@ -121,6 +128,7 @@ public:
     DemoScene();
 
     void Update(float DeltaTime) override;
+    void Update(float DeltaTime, const Rect2f& WorldBounds) override;
 
     void Draw(
         Renderer& renderer,
@@ -141,4 +149,6 @@ private:
     Triangle m_near;
 
     PhysicsWorld m_physicsWorld;
+
+    Rect2f m_worldBounds{};
 };

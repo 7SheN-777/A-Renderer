@@ -46,7 +46,12 @@ public:
         return PhysicsAccumulator / FixedDeltaTime;
     }
 
+	// 设置物理边界
+    void SetBounds(const Rect2f& NewBounds);
+    void SetRestitution(float Value);
+    void SolveBoundaryCollisions();
 
+    
 
 private:
     std::vector<std::unique_ptr<Particle2D>> Particles;
@@ -59,4 +64,8 @@ private:
 
     // 尚未执行物理模拟的累计时间
     float PhysicsAccumulator = 0.0f;
+
+	// 物理边界
+	float Restitution = 0.8f;// 恢复系数
+    Rect2f Bounds{};
 };

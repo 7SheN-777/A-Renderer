@@ -107,6 +107,18 @@ void Renderer::DrawTriangle(
     );
 }
 
+Rect2f Renderer::GetWorldBounds() const
+{
+    const float HalfWidth = static_cast<float>(GetWidth()) * 0.5f / m_camera.zoom;
+    const float HalfHeight = static_cast<float>(GetHeight()) * 0.5f / m_camera.zoom;
+
+    return Rect2f{
+        m_camera.center.x - HalfWidth,
+        m_camera.center.x + HalfWidth,
+        m_camera.center.y - HalfHeight,
+        m_camera.center.y + HalfHeight
+    };
+}
 // ---------------- DemoScene ----------------
 
 DemoScene::DemoScene()
@@ -150,7 +162,8 @@ DemoScene::DemoScene()
     m_physicsWorld.AddParticle(
         10.0f,
         1.0f,
-        Vec2f{ 0.0f, 250.0f }
+        Vec2f{ 0.0f, 250.0f },
+		Vec2f{ 100.0f, 0.0f }
     );
 
     Particle2D* ParticleA = m_physicsWorld.AddParticle(
@@ -178,12 +191,18 @@ DemoScene::DemoScene()
         SpringInstance->RestLength = 200.0f;
     }
 
-    m_physicsWorld.SetGravity(Vec2f{ 0.0f, 0.0f });
+    m_physicsWorld.SetGravity(Vec2f{ 0.0f, -200.0f });
 }
 
 void DemoScene::Update(float DeltaTime)
 {
     m_physicsWorld.Update(DeltaTime);
+}
+
+void DemoScene::Update(float DeltaTime, const Rect2f& WorldBounds)
+{
+    m_physicsWorld.SetBounds(WorldBounds);
+    Update(DeltaTime);
 }
 
 void DemoScene::Draw(

@@ -220,3 +220,13 @@ template <typename T>
 inline T Clamp(T v, T lo, T hi) {
 	return v < lo ? lo : (v > hi ? hi : v);
 } 
+
+
+// 2D rectangle structure
+struct Rect2f
+{
+	float MinX;
+	float MaxX;
+	float MinY;
+	float MaxY;
+};
