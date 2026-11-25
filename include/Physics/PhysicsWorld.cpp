@@ -117,7 +117,7 @@ void PhysicsWorld::SetGravity(Vec2f NewGravity)
 void PhysicsWorld::Update(float DeltaTime)
 {
     // 限制单帧时间，避免窗口卡顿后积累过多模拟任务
-    DeltaTime = std::min(DeltaTime, 0.1f);
+    DeltaTime = Min(DeltaTime, 0.1f);
 
     PhysicsAccumulator += DeltaTime;
 

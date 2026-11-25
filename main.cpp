@@ -32,6 +32,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	const Color clearColor{ 30, 30, 30, 255 };
 	bool running = true;
 
+	//FPS
+	int FrameCount = 0;
+	float FPSTimer = 0.0f;
+	float FPS = 0.0f;
+
+
 	MSG msg = {};
 
 	while (running)
@@ -55,6 +61,25 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 			float(freq.QuadPart);
 
 		prev = now;
+
+		// 显示 FPS
+		FrameCount++;
+		FPSTimer += deltaTime;
+
+		if (FPSTimer >= 1.0f)
+		{
+			FPS = FrameCount / FPSTimer;
+
+			wchar_t Title[128];
+			swprintf_s(Title, L"My window | FPS: %.1f", FPS);
+
+			SetWindowTextW(window.GetHWND(), Title);
+
+			FrameCount = 0;
+			FPSTimer = 0.0f;
+		}
+
+
 
 		// 更新场景
 		scene.Update(deltaTime, renderer.GetWorldBounds());

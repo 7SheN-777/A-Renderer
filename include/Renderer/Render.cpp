@@ -263,14 +263,6 @@ void DemoScene::Draw(
         const Vec2f renderPosition =
             particle->GetInterpolatedPosition(Alpha);
 
-
-        Log(
-            "Alpha: ", Alpha,
-            " Previous: ", particle->previousPosition.y,
-            " Current: ", particle->position.y,
-            " Render: ", renderPosition.y
-        );
-
         renderer.DrawDisc(
             renderPosition,
             particle->radius,

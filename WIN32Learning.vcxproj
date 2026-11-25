@@ -76,7 +76,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NOMINMAX</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer;D:\C++\WIN32Learning\include\Physics;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer;D:\C++\WIN32Learning\include\Physics;%(AdditionalIncludeDirectories);D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Physics;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
@@ -93,6 +93,9 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <AdditionalIncludeDirectories>;D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Physics;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -105,7 +108,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NOMINMAX</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer;D:\C++\WIN32Learning\include\Physics;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer;D:\C++\WIN32Learning\include\Physics;%(AdditionalIncludeDirectories);D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Physics;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
@@ -122,6 +125,9 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <AdditionalIncludeDirectories>;D:\C++\WIN32Learning;D:\C++\WIN32Learning\include;D:\C++\WIN32Learning\include\Log;D:\C++\WIN32Learning\include\Math;D:\C++\WIN32Learning\include\Physics;D:\C++\WIN32Learning\include\Platform;D:\C++\WIN32Learning\include\Renderer</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
