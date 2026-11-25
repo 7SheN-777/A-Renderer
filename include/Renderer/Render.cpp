@@ -3,6 +3,7 @@
 #include "Logger.h"
 #include <random>
 #include "Integrator/ForwardEuler.h"
+#include "Integrator/BackwardEuler.h"
 // ---------------- Camera2D ----------------
 
 Vec2f Camera2D::WorldToScreen(
@@ -126,7 +127,7 @@ Rect2f Renderer::GetWorldBounds() const
 DemoScene::DemoScene()
 {
     m_physicsWorld.SetIntegrator(
-        std::make_unique<ForwardEuler>()
+        std::make_unique<BackwardEuler>()
     );
 
     m_physicsWorld.SetGravity(Vec2f{ 0.0f, -980.0f });

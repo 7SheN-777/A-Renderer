@@ -149,6 +149,7 @@
     <ClInclude Include="include\Math\Vertex.h" />
     <ClInclude Include="include\Physics\Integrator\BackwardEuler.h" />
     <ClInclude Include="include\Physics\Integrator\ForwardEuler.h" />
+    <ClInclude Include="include\Physics\Integrator\ParticleState.h" />
     <ClInclude Include="include\Physics\Integrator\SemiImplicitEuler.h" />
     <ClInclude Include="include\Physics\Particle.h" />
     <ClInclude Include="include\Physics\Spring.h" />

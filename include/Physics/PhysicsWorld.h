@@ -75,6 +75,9 @@ private:
     void ResolveCollisionPosition(const ParticleContact& Contact);
     void ResolveCollisionVelocity(const ParticleContact& Contact);
 
+	// 计算作用在粒子上的总力，包括重力和弹簧力
+    Vec2f CalculateForce(const Particle2D& Particle) const;
+
     std::vector<std::unique_ptr<Particle2D>> Particles;
     std::vector<std::unique_ptr<Spring>> Springs;
 
