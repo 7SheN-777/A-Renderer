@@ -126,42 +126,91 @@ Rect2f Renderer::GetWorldBounds() const
 
 DemoScene::DemoScene()
 {
-    m_physicsWorld.SetIntegrator(
-        std::make_unique<BackwardEuler>()
+    m_physicsWorld.Clear();
+
+    m_physicsWorld.SetGravity(
+        Vec2f{ 0.0f, -980.0f }
     );
 
-    m_physicsWorld.SetGravity(Vec2f{ 0.0f, -980.0f });
-    m_physicsWorld.SetRestitution(0.8f);
+    constexpr int Rows = 5;
+    constexpr int Cols = 5;
 
-    // 随机数生成器
-    std::random_device rd;
-    std::mt19937 Generator(rd());
+    constexpr float SpacingX = 80.0f;
+    constexpr float SpacingY = 70.0f;
 
-    std::uniform_real_distribution<float> RadiusDist(10.0f, 25.0f);
-    std::uniform_real_distribution<float> MassDist(1.0f, 3.0f);
-    std::uniform_real_distribution<float> VelocityDist(-200.0f, 200.0f);
+    Particle2D* Grid[Rows][Cols]{};
 
-    for (int i = 0; i < 20; ++i)
+    // 1. 创建粒子
+    for (int Row = 0; Row < Rows; ++Row)
     {
-        const float Radius = RadiusDist(Generator);
-        const float Mass = MassDist(Generator);
+        for (int Col = 0; Col < Cols; ++Col)
+        {
+            const Vec2f Position{
+                -160.0f + Col * SpacingX,
+                250.0f - Row * SpacingY
+            };
 
-        const Vec2f Position{
-            -250.0f + (i % 5) * 100.0f,
-            100.0f + (i / 5) * 70.0f
-        };
+            // 最上面一排固定
+            //const bool IsStatic = (Row == 0);
 
-        const Vec2f Velocity{
-            VelocityDist(Generator),
-            VelocityDist(Generator)
-        };
+            Grid[Row][Col] = m_physicsWorld.AddParticle(
+                8.0f,
+                1.0f,
+                Position,
+                Vec2f{ 0.0f, 0.0f },
+                false
+            );
+        }
+    }
 
-        m_physicsWorld.AddParticle(
-            Radius,
-            Mass,
-            Position,
-            Velocity
-        );
+    // 2. 水平、竖直结构弹簧
+    for (int Row = 0; Row < Rows; ++Row)
+    {
+        for (int Col = 0; Col < Cols; ++Col)
+        {
+            if (Col + 1 < Cols)
+            {
+                m_physicsWorld.AddSpring(
+                    Grid[Row][Col],
+                    Grid[Row][Col + 1],
+                    180.0f,
+                    4.0f
+                );
+            }
+
+            if (Row + 1 < Rows)
+            {
+                m_physicsWorld.AddSpring(
+                    Grid[Row][Col],
+                    Grid[Row + 1][Col],
+                    180.0f,
+                    4.0f
+                );
+            }
+        }
+    }
+
+    // 3. 对角线剪切弹簧
+    for (int Row = 0; Row < Rows - 1; ++Row)
+    {
+        for (int Col = 0; Col < Cols - 1; ++Col)
+        {
+            // 左上到右下
+            m_physicsWorld.AddSpring(
+                Grid[Row][Col],
+                Grid[Row + 1][Col + 1],
+                120.0f,
+                3.0f
+            );
+
+            // 右上到左下
+            m_physicsWorld.AddSpring(
+                Grid[Row][Col + 1],
+                Grid[Row + 1][Col],
+                120.0f,
+                3.0f
+            );
+        }
     }
 }
 
@@ -182,6 +231,20 @@ void DemoScene::Draw(
 ) const
 {
     if (!renderer.Ready()) return;
+
+    // 绘制弹簧连接线
+    for (size_t i = 0; i < m_physicsWorld.GetSpringCount(); ++i)
+    {
+        const Spring* Spring = m_physicsWorld.GetSpring(i);
+
+        if (!Spring || !Spring->ParticleA || !Spring->ParticleB)
+            continue;
+
+        Vec2f A = Spring->ParticleA->GetInterpolatedPosition(Alpha);
+        Vec2f B = Spring->ParticleB->GetInterpolatedPosition(Alpha);
+
+        renderer.DrawLine(A, B, 0.1f,Color{ 255, 255, 255, 255 });
+    }
 
     for (
         size_t i = 0;

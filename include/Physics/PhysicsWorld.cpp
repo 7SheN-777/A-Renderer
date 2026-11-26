@@ -137,47 +137,32 @@ void PhysicsWorld::Update(float DeltaTime)
 
 void PhysicsWorld::Step(float DeltaTime)
 {
-    // 1. 清空所有粒子的力
+    // 1. 保存当前物理状态
+    PhysicsState State = CaptureState();
+
+    // 2. 记录上一物理帧的位置，用于渲染插值
     for (auto& Particle : Particles)
     {
-        Particle->force = Vec2f{ 0.0f, 0.0f };
-    }
-
-    // 2. 计算弹簧力
-    for (const auto& Spring : Springs)
-    {
-        Particle2D* A = Spring->ParticleA;
-        Particle2D* B = Spring->ParticleB;
-
-        if (!A || !B)
-        {
-            continue;
-        }
-
-        const Vec2f SpringForce = Spring->CalculateSpringForce();
-
-        A->force += SpringForce;
-        B->force -= SpringForce;
-    }
-
-    // 3. 更新粒子
-    for (auto& Particle : Particles)
-    {
-        if (Particle->bIsStatic)
-        {
-            continue;
-        }
-
         Particle->previousPosition = Particle->position;
-
-        // 重力作为力加入
-        Particle->force += Gravity * Particle->mass;
-
-        IntegratorMethod->Integrate(*Particle, DeltaTime);
     }
 
-    // 4. 粒子之间的碰撞检测与响应
-    // 4. 多轮粒子碰撞求解
+    // 3. 创建力计算回调
+    ForceFunction ForceCalculator =
+        [this](PhysicsState& InState)
+        {
+            CalculateForces(InState);
+        };
+
+    // 4. 使用积分器更新整组粒子
+    IntegratorMethod->Integrate(
+        State,
+        DeltaTime,
+        ForceCalculator
+    );
+
+    // 5. 将计算结果写回真实粒子
+    ApplyState(State);
+
     for (int Iteration = 0; Iteration < CollisionIterations; ++Iteration)
     {
         for (size_t i = 0; i < Particles.size(); ++i)
@@ -372,4 +357,84 @@ void PhysicsWorld::ResolveCollisionVelocity(const ParticleContact& Contact)
     // 更新两个粒子的速度
     A->velocity -= Impulse * InvMassA;
     B->velocity += Impulse * InvMassB;
+}
+
+PhysicsState PhysicsWorld::CaptureState() const
+{
+    PhysicsState State;
+
+    State.Particles.reserve(Particles.size());
+
+    for (const auto& Particle : Particles)
+    {
+        ParticleState ParticleData;
+
+        ParticleData.Particle = Particle.get();
+        ParticleData.position = Particle->position;
+        ParticleData.velocity = Particle->velocity;
+        ParticleData.acceleration = Particle->acceleration;
+        ParticleData.force = Particle->force;
+
+        State.Particles.push_back(ParticleData);
+    }
+
+    return State;
+}
+
+void PhysicsWorld::ApplyState(const PhysicsState& State)
+{
+    for (const ParticleState& ParticleData : State.Particles)
+    {
+        Particle2D* Particle = ParticleData.Particle;
+
+        if (!Particle)
+            continue;
+
+        Particle->position = ParticleData.position;
+        Particle->velocity = ParticleData.velocity;
+        Particle->acceleration = ParticleData.acceleration;
+        Particle->force = ParticleData.force;
+    }
+}
+
+void PhysicsWorld::CalculateForces(PhysicsState& State) const
+{
+    // 1. 清空所有粒子的力
+    for (ParticleState& P : State.Particles)
+    {
+        P.force = Vec2f{ 0.0f, 0.0f };
+    }
+
+    // 2. 计算弹簧力
+    for (const auto& Spring : Springs)
+    {
+        Particle2D* A = Spring->ParticleA;
+        Particle2D* B = Spring->ParticleB;
+
+        if (!A || !B)
+            continue;
+
+        const Vec2f SpringForce = Spring->CalculateSpringForce(State);
+
+        // 找到对应的状态并施加作用力
+        for (ParticleState& P : State.Particles)
+        {
+            if (P.Particle == A)
+                P.force += SpringForce;
+
+            if (P.Particle == B)
+                P.force -= SpringForce;
+        }
+    }
+
+    // 3. 计算重力和加速度
+    for (ParticleState& P : State.Particles)
+    {
+        if (P.Particle->bIsStatic)
+            continue;
+
+        P.force += Gravity * P.Particle->mass;
+
+        P.acceleration = P.force / P.Particle->mass;
+    }
 }

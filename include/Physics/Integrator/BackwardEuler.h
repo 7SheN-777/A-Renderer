@@ -1,17 +1,25 @@
 #pragma once
-#include "Integrator/Integrator.h"
+
+#include "Integrator.h"
 
 class BackwardEuler : public Integrator
 {
 public:
-	void Integrate(Particle2D& Particle, float DeltaTime) override
-	{
-		Particle.acceleration = Particle.force / Particle.mass;
+    void Integrate(
+        PhysicsState& State,
+        float DeltaTime,
+        const ForceFunction& CalculateForce) override
+    {
+        CalculateForce(State);
 
-		Vec2f NewVelocity = Particle.velocity + Particle.acceleration * DeltaTime;
+        for (ParticleState& P : State.Particles)
+        {
+            if (P.Particle->bIsStatic)
+                continue;
 
-		Vec2f NewPosition = Particle.position + NewVelocity * DeltaTime;
-		Particle.velocity = NewVelocity;
-		Particle.position = NewPosition;
-	}
+            P.velocity += P.acceleration * DeltaTime;
+
+            P.position += P.velocity * DeltaTime;
+        }
+    }
 };

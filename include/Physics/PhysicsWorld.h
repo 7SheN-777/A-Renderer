@@ -3,6 +3,7 @@
 #include "Particle.h"
 #include "Spring.h"
 #include "Integrator/SemiImplicitEuler.h"
+#include "Integrator/ParticleState.h"
 
 #include <vector>
 #include <memory>
@@ -94,8 +95,15 @@ private:
     Rect2f Bounds{};
 
 	// 碰撞迭代次数，越高越精确，但性能开销也越大
-    int CollisionIterations = 1;
+    int CollisionIterations = 16;
 
 	// 积分器
     std::unique_ptr<Integrator> IntegratorMethod;
+
+	// 保存当前物理世界的状态
+    PhysicsState CaptureState() const;
+    void ApplyState(const PhysicsState& State);
+
+	// 计算作用在粒子上的总力，包括重力和弹簧力
+    void CalculateForces(PhysicsState& State) const;
 };

@@ -5,11 +5,21 @@
 class SemiImplicitEuler : public Integrator
 {
 public:
-    void Integrate(Particle2D& Particle, float DeltaTime) override
+    void Integrate(
+        PhysicsState& State,
+        float DeltaTime,
+        const ForceFunction& CalculateForce) override
     {
-        Particle.acceleration = Particle.force / Particle.mass;
+        CalculateForce(State);
 
-        Particle.velocity += Particle.acceleration * DeltaTime;
-        Particle.position += Particle.velocity * DeltaTime;
+        for (ParticleState& P : State.Particles)
+        {
+            if (P.Particle->bIsStatic)
+                continue;
+
+            P.velocity += P.acceleration * DeltaTime;
+
+            P.position += P.velocity * DeltaTime;
+        }
     }
 };

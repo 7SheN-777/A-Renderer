@@ -5,14 +5,24 @@
 class ForwardEuler : public Integrator
 {
 public:
-    void Integrate(Particle2D& Particle, float DeltaTime) override
+    void Integrate(
+        PhysicsState& State,
+        float DeltaTime,
+        const ForceFunction& CalculateForce) override
     {
-        Particle.acceleration = Particle.force / Particle.mass;
+        // 先根据当前状态计算力
+        CalculateForce(State);
 
-        // 使用当前速度更新位置
-        Particle.position += Particle.velocity * DeltaTime;
+        for (ParticleState& P : State.Particles)
+        {
+            if (P.Particle->bIsStatic)
+                continue;
 
-        // 使用当前加速度更新速度
-        Particle.velocity += Particle.acceleration * DeltaTime;
+            // 前向欧拉：使用旧速度更新位置
+            P.position += P.velocity * DeltaTime;
+
+            // 使用旧加速度更新速度
+            P.velocity += P.acceleration * DeltaTime;
+        }
     }
 };

@@ -1,5 +1,6 @@
 #pragma once
 #include "Particle.h"
+#include "Integrator/ParticleState.h"
 
 class Spring
 {
@@ -19,6 +20,8 @@ public:
     );
 
     Vec2f CalculateSpringForce() const;
+
+    Vec2f CalculateSpringForce(const PhysicsState& State) const;
 };
 
 inline Spring::Spring(
@@ -76,6 +79,53 @@ inline Vec2f Spring::CalculateSpringForce() const
         Dot(RelativeVelocity, Direction);
 
     // ×èÄáÁ¦
+    const Vec2f DampingForce =
+        Direction * (Damping * RelativeSpeed);
+
+    return SpringForce + DampingForce;
+}
+
+inline Vec2f Spring::CalculateSpringForce(
+    const PhysicsState& State) const
+{
+    if (!ParticleA || !ParticleB)
+        return Vec2f{ 0.0f, 0.0f };
+
+    const ParticleState* StateA = nullptr;
+    const ParticleState* StateB = nullptr;
+
+    for (const ParticleState& P : State.Particles)
+    {
+        if (P.Particle == ParticleA)
+            StateA = &P;
+
+        if (P.Particle == ParticleB)
+            StateB = &P;
+    }
+
+    if (!StateA || !StateB)
+        return Vec2f{ 0.0f, 0.0f };
+
+    const Vec2f Delta = StateB->position - StateA->position;
+
+    const float CurrentLength = Length(Delta);
+
+    if (CurrentLength <= 1e-6f)
+        return Vec2f{ 0.0f, 0.0f };
+
+    const Vec2f Direction = Delta / CurrentLength;
+
+    const float Extension = CurrentLength - RestLength;
+
+    const Vec2f SpringForce =
+        Direction * (Stiffness * Extension);
+
+    const Vec2f RelativeVelocity =
+        StateB->velocity - StateA->velocity;
+
+    const float RelativeSpeed =
+        Dot(RelativeVelocity, Direction);
+
     const Vec2f DampingForce =
         Direction * (Damping * RelativeSpeed);
 
