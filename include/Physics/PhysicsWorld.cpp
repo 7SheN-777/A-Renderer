@@ -3,10 +3,11 @@
 #include <algorithm>
 #include <utility>
 #include "Logger.h"
+#include "Integrator/BackwardEuler.h"
 
 PhysicsWorld::PhysicsWorld()
 {
-    IntegratorMethod = std::make_unique<SemiImplicitEuler>();
+    IntegratorMethod = std::make_unique<BackwardEuler>();
 }
 
 Particle2D* PhysicsWorld::AddParticle(
@@ -359,11 +360,13 @@ void PhysicsWorld::ResolveCollisionVelocity(const ParticleContact& Contact)
     B->velocity += Impulse * InvMassB;
 }
 
+
 PhysicsState PhysicsWorld::CaptureState() const
 {
     PhysicsState State;
 
     State.Particles.reserve(Particles.size());
+    State.Springs.reserve(Springs.size());
 
     for (const auto& Particle : Particles)
     {
@@ -378,8 +381,22 @@ PhysicsState PhysicsWorld::CaptureState() const
         State.Particles.push_back(ParticleData);
     }
 
+    for (const auto& Spring : Springs)
+    {
+        SpringState SpringData;
+
+        SpringData.ParticleA = Spring->ParticleA;
+        SpringData.ParticleB = Spring->ParticleB;
+        SpringData.RestLength = Spring->RestLength;
+        SpringData.Stiffness = Spring->Stiffness;
+        SpringData.Damping = Spring->Damping;
+
+        State.Springs.push_back(SpringData);
+    }
+
     return State;
 }
+
 
 void PhysicsWorld::ApplyState(const PhysicsState& State)
 {

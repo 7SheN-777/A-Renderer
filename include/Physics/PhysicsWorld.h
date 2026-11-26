@@ -95,7 +95,7 @@ private:
     Rect2f Bounds{};
 
 	// 碰撞迭代次数，越高越精确，但性能开销也越大
-    int CollisionIterations = 16;
+    int CollisionIterations = 8;
 
 	// 积分器
     std::unique_ptr<Integrator> IntegratorMethod;

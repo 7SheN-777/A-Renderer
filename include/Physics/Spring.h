@@ -2,6 +2,8 @@
 #include "Particle.h"
 #include "Integrator/ParticleState.h"
 
+#include <cmath>
+
 class Spring
 {
 public:
@@ -22,6 +24,12 @@ public:
     Vec2f CalculateSpringForce() const;
 
     Vec2f CalculateSpringForce(const PhysicsState& State) const;
+
+    void CalculateStiffnessMatrix(
+        const PhysicsState& State,
+        float& Kxx,
+        float& Kxy,
+        float& Kyy) const;
 };
 
 inline Spring::Spring(
@@ -130,4 +138,42 @@ inline Vec2f Spring::CalculateSpringForce(
         Direction * (Damping * RelativeSpeed);
 
     return SpringForce + DampingForce;
+}
+
+inline void Spring::CalculateStiffnessMatrix(
+    const PhysicsState& State,
+    float& Kxx,
+    float& Kxy,
+    float& Kyy) const
+{
+    const ParticleState* A = nullptr;
+    const ParticleState* B = nullptr;
+
+    for (const ParticleState& P : State.Particles)
+    {
+        if (P.Particle == ParticleA)
+            A = &P;
+
+        if (P.Particle == ParticleB)
+            B = &P;
+    }
+
+    if (!A || !B)
+        return;
+
+    const Vec2f Delta = B->position - A->position;
+    const float Length = std::sqrt(
+        Delta.x * Delta.x + Delta.y * Delta.y
+    );
+
+    if (Length < 1e-6f)
+        return;
+
+    const Vec2f Direction = Delta / Length;
+
+    const float Ratio = RestLength / Length;
+
+    Kxx = Stiffness * (1.0f - Ratio * Direction.y * Direction.y);
+    Kxy = Stiffness * Ratio * Direction.x * Direction.y;
+    Kyy = Stiffness * (1.0f - Ratio * Direction.x * Direction.x);
 }

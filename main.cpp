@@ -3,6 +3,7 @@
 #endif // !UNICODE
 #include "BaseWindow.h"
 #include "Render.h"
+#include "Logger.h"
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {

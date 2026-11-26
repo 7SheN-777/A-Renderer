@@ -33,6 +33,9 @@
     <ClCompile Include="include\Physics\PhysicsWorld.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="include\Physics\Integrator\Integrator.h">
+      <Filter>头文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Platform\BaseWindow.h">
@@ -63,6 +66,21 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Spring.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Integrator\BackwardEuler.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Integrator\ForwardEuler.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Integrator\ParticleState.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Integrator\SemiImplicitEuler.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Solver\JacobiSolver.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>

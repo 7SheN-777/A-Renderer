@@ -173,7 +173,7 @@ DemoScene::DemoScene()
                 m_physicsWorld.AddSpring(
                     Grid[Row][Col],
                     Grid[Row][Col + 1],
-                    180.0f,
+                    1000.0f,
                     4.0f
                 );
             }
@@ -183,7 +183,7 @@ DemoScene::DemoScene()
                 m_physicsWorld.AddSpring(
                     Grid[Row][Col],
                     Grid[Row + 1][Col],
-                    180.0f,
+                    1000.0f,
                     4.0f
                 );
             }
@@ -199,7 +199,7 @@ DemoScene::DemoScene()
             m_physicsWorld.AddSpring(
                 Grid[Row][Col],
                 Grid[Row + 1][Col + 1],
-                120.0f,
+                1000.0f,
                 3.0f
             );
 
@@ -207,7 +207,7 @@ DemoScene::DemoScene()
             m_physicsWorld.AddSpring(
                 Grid[Row][Col + 1],
                 Grid[Row + 1][Col],
-                120.0f,
+                1000.0f,
                 3.0f
             );
         }
