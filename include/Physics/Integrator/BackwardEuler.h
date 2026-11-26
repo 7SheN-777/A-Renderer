@@ -188,8 +188,8 @@ public:
             A,
             B,
             X,
-            1e10,
-            1e-9f
+            1000,
+            1e-5f
         );
 
         if (!bConverged)
