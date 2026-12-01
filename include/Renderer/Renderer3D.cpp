@@ -69,6 +69,26 @@ namespace
     }
 }
 
+void Renderer3D::DrawOverlayLine(Vec4f a, Vec4f b, Color color)
+{
+    if (!m_rasterizer.Ready()) return;
+    for (Vec4f plane : planes)
+    {
+        const float da = Dot(a, plane), db = Dot(b, plane);
+        if (da < 0 && db < 0) return;
+        if ((da < 0) != (db < 0))
+        {
+            const Vec4f intersection = Lerp4(a, b, da / (da - db));
+            if (da < 0) a = intersection;
+            else b = intersection;
+        }
+    }
+    if (a.w <= 0 || b.w <= 0) return;
+    const int width = m_rasterizer.GetWidth(), height = m_rasterizer.GetHeight();
+    m_rasterizer.DrawLine(ToScreen(a, width, height, color), ToScreen(b, width, height, color),
+                          Rasterizer::LineMode::Overlay);
+}
+
 void Renderer3D::DrawMesh(const Mesh3D& mesh, const Mat4x4& model, const Camera3D& camera)
 {
     if (!m_rasterizer.Ready())

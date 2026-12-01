@@ -36,6 +36,7 @@ public:
     void BeginBatch() { m_rasterizer.BeginBatch(); }
     void EndBatch() { m_rasterizer.EndBatch(); }
 
+    void DrawOverlayLine(Vec4f clipA, Vec4f clipB, Color color);
     void DrawMesh(const Mesh3D& mesh, const Mat4x4& model, const Camera3D& camera);
 
 private:

@@ -1,120 +1,169 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="源文件">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    <Filter Include="Log">
+      <UniqueIdentifier>{eb95c666-a83e-5a80-b3bc-20ffd56005eb}</UniqueIdentifier>
     </Filter>
-    <Filter Include="头文件">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="Math">
+      <UniqueIdentifier>{ea84f3a7-1365-5989-aa31-e08233ee4336}</UniqueIdentifier>
     </Filter>
-    <Filter Include="资源文件">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    <Filter Include="Physics">
+      <UniqueIdentifier>{8e24d560-090a-55ad-86d0-f7699b0e58f9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Collision">
+      <UniqueIdentifier>{eb042456-b1fb-53ef-9c2a-b6ee52cbc2f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Dynamics">
+      <UniqueIdentifier>{1f6b0104-1293-55de-8599-74bcb70ffeb1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Integrator">
+      <UniqueIdentifier>{b44af86b-c83c-560b-89d2-0d2396645217}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Physics\Solver">
+      <UniqueIdentifier>{8f96e827-f93d-5cb2-9334-70b104d1e4cc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Platform">
+      <UniqueIdentifier>{6d4ae87f-e22a-54c9-b1ce-79894110f1f3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Renderer">
+      <UniqueIdentifier>{dc4c273f-1e4d-5ab6-a41c-9a0097f31d07}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scene">
+      <UniqueIdentifier>{906dda5b-3987-51d1-afee-6c4609361bb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Scene\Objects">
+      <UniqueIdentifier>{9e30300b-9f4f-5919-8d5d-a4e261b7d2f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="World">
+      <UniqueIdentifier>{b0197a77-e54a-571a-8ccb-6d7192226b42}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
-      <Filter>源文件</Filter>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="include\Physics\Collision\SAT.cpp">
+      <Filter>Physics\Collision</Filter>
     </ClCompile>
-    <ClCompile Include="include\Platform\BaseWindow.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="include\Platform\FrameBuffer.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="include\Renderer\Render.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="include\Renderer\Rasterizer.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="include\Renderer\Renderer3D.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="include\World\World3D.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="include\World\SceneObject3D.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="include\World\Scene3D.cpp">
-      <Filter>源文件</Filter>
+    <ClCompile Include="include\Physics\Dynamics\PhysicsWorld3D.cpp">
+      <Filter>Physics\Dynamics</Filter>
     </ClCompile>
     <ClCompile Include="include\Physics\PhysicsWorld.cpp">
-      <Filter>源文件</Filter>
+      <Filter>Physics</Filter>
     </ClCompile>
-    <ClCompile Include="include\Physics\Integrator\Integrator.h">
-      <Filter>头文件</Filter>
+    <ClCompile Include="include\Platform\BaseWindow.cpp">
+      <Filter>Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Platform\FrameBuffer.cpp">
+      <Filter>Platform</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Renderer\Rasterizer.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Renderer\Render.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Renderer\Renderer3D.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Scene\DemoScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Scene\Objects\SceneObject3D.cpp">
+      <Filter>Scene\Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Scene\Scene3D.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="include\World\World3D.cpp">
+      <Filter>World</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\World\IWorld.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\World\World2D.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\World\World3D.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\World\SceneObject3D.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\World\Scene3D.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\World\WorldFactory.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Platform\BaseWindow.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Platform\FrameBuffer.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Renderer\Render.h">
-      <Filter>头文件</Filter>
+    <ClInclude Include="include\Log\Logger.h">
+      <Filter>Log</Filter>
     </ClInclude>
     <ClInclude Include="include\Math\CoreMath.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Renderer\Rasterizer.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="include\Renderer\Renderer3D.h">
-      <Filter>头文件</Filter>
+      <Filter>Math</Filter>
     </ClInclude>
     <ClInclude Include="include\Math\Vertex.h">
-      <Filter>头文件</Filter>
+      <Filter>Math</Filter>
     </ClInclude>
-    <ClInclude Include="include\Log\Logger.h">
-      <Filter>头文件</Filter>
+    <ClInclude Include="include\Physics\Collision\OBB.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
-    <ClInclude Include="include\Physics\Particle.h">
-      <Filter>头文件</Filter>
+    <ClInclude Include="include\Physics\Collision\SAT.h">
+      <Filter>Physics\Collision</Filter>
     </ClInclude>
-    <ClInclude Include="include\Physics\PhysicsWorld.h">
-      <Filter>头文件</Filter>
+    <ClInclude Include="include\Physics\Dynamics\PhysicsWorld3D.h">
+      <Filter>Physics\Dynamics</Filter>
     </ClInclude>
-    <ClInclude Include="include\Physics\Spring.h">
-      <Filter>头文件</Filter>
+    <ClInclude Include="include\Physics\Dynamics\RigidBody3D.h">
+      <Filter>Physics\Dynamics</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Integrator\BackwardEuler.h">
-      <Filter>头文件</Filter>
+      <Filter>Physics\Integrator</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Integrator\ForwardEuler.h">
-      <Filter>头文件</Filter>
+      <Filter>Physics\Integrator</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Integrator\Integrator.h">
+      <Filter>Physics\Integrator</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Integrator\ParticleState.h">
-      <Filter>头文件</Filter>
+      <Filter>Physics\Integrator</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Integrator\SemiImplicitEuler.h">
-      <Filter>头文件</Filter>
+      <Filter>Physics\Integrator</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Particle.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\PhysicsWorld.h">
+      <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Solver\JacobiSolver.h">
-      <Filter>头文件</Filter>
+      <Filter>Physics\Solver</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Spring.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Platform\BaseWindow.h">
+      <Filter>Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Platform\FrameBuffer.h">
+      <Filter>Platform</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Renderer\Rasterizer.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Renderer\Render.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Renderer\BoundsOverlay.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Renderer\Renderer3D.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Scene\DemoScene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Scene\Objects\SceneObject3D.h">
+      <Filter>Scene\Objects</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Scene\Scene3D.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\IWorld.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\World2D.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\World3D.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\WorldFactory.h">
+      <Filter>World</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

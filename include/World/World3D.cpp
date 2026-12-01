@@ -23,11 +23,17 @@ void World3D::Update(float deltaTime)
         Vec3f{std::sin(m_orbit), 0.45f, std::cos(m_orbit)} * m_distance;
 }
 
+void World3D::OnKeyPressed(unsigned int key)
+{
+    if (key == 'B') m_showBounds = !m_showBounds;
+}
+
 void World3D::Render()
 {
     m_target.Clear({18, 28, 44, 255});
     m_target.ClearDepth();
     m_renderer.BeginBatch();
     m_scene.Draw(m_renderer, m_camera);
+    if (m_showBounds) m_scene.DrawBounds(m_renderer, m_camera);
     m_renderer.EndBatch();
 }

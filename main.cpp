@@ -66,6 +66,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				running = false;
 			}
 
+			if (msg.hwnd == window.GetHWND() && msg.message == WM_KEYDOWN && !(msg.lParam & (1L << 30)))
+				world->OnKeyPressed(static_cast<unsigned int>(msg.wParam));
+
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}

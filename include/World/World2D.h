@@ -1,7 +1,7 @@
 #pragma once
 
 #include "IWorld.h"
-#include "Render.h"
+#include "Scene/DemoScene.h"
 
 class World2D final : public IWorld
 {

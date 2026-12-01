@@ -1,7 +1,13 @@
 #include "SceneObject3D.h"
+#include "Physics/Dynamics/PhysicsWorld3D.h"
 #include <stdexcept>
 
-Box3D::Box3D(Vec3f halfExtents) : m_halfExtents(halfExtents)
+SceneObject3D::~SceneObject3D()
+{
+    if (m_physicsWorld) m_physicsWorld->Detach(*this);
+}
+
+Box3D::Box3D(Vec3f halfExtents) : SceneObject3D(halfExtents)
 {
     const auto [x, y, z] = halfExtents;
     if (!(x > 0 && y > 0 && z > 0 && std::isfinite(x) && std::isfinite(y) && std::isfinite(z)))
@@ -24,7 +30,7 @@ Box3D::Box3D(Vec3f halfExtents) : m_halfExtents(halfExtents)
     addFace(0,1,5,4, {168,121,195,255});
 }
 
-Sphere3D::Sphere3D(float radius) : m_radius(radius)
+Sphere3D::Sphere3D(float radius) : SceneObject3D({radius, radius, radius}), m_radius(radius)
 {
     if (!(radius > 0 && std::isfinite(radius)))
         throw std::invalid_argument("Sphere radius must be finite and positive");

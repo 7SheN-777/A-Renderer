@@ -38,7 +38,7 @@ void Rasterizer::DrawRows(const Command& cmd, int first, int last)
 {
 	switch (cmd.type)
 	{
-	case Primitive::Line: LineRows(cmd.a, cmd.b, first, last); break;
+	case Primitive::Line: LineRows(cmd.a, cmd.b, first, last, cmd.lineMode); break;
 	case Primitive::Disc: DiscRows(cmd.center, cmd.radius, cmd.a.depth, cmd.a.color, first, last); break;
 	case Primitive::Triangle: TriangleRows(cmd.a, cmd.b, cmd.c, first, last); break;
 	}
@@ -55,15 +55,19 @@ int Rasterizer::GetHeight() const
 }
 
 // 深度测试版直线：depth / color 沿端点线性插值，再逐像素做深度测试
-void Rasterizer::DrawLine(const Vertex& v0, const Vertex& v1)
+void Rasterizer::DrawLine(const Vertex& v0, const Vertex& v1, LineMode mode)
 {
 	if (m_batching)
-		Queue({Primitive::Line, v0, v1}, Min(v0.position.y, v1.position.y), Max(v0.position.y, v1.position.y));
+	{
+		Command cmd{Primitive::Line, v0, v1};
+		cmd.lineMode = mode;
+		Queue(cmd, Min(v0.position.y, v1.position.y), Max(v0.position.y, v1.position.y));
+	}
 	else
-		LineRows(v0, v1, 0, GetHeight()-1);
+		LineRows(v0, v1, 0, GetHeight()-1, mode);
 }
 
-void Rasterizer::LineRows(const Vertex& v0, const Vertex& v1, int first, int last)
+void Rasterizer::LineRows(const Vertex& v0, const Vertex& v1, int first, int last, LineMode mode)
 {
 	if (!Ready()) return;
 
@@ -87,7 +91,7 @@ void Rasterizer::LineRows(const Vertex& v0, const Vertex& v1, int first, int las
 		const float t = (steps == 0) ? 0.0f : float(step) / float(steps);
 		const float depth = v0.depth + (v1.depth - v0.depth) * t;
 
-		if (y0 >= first && y0 <= last && m_framebuffer->DepthTestAndSet(x0, y0, depth))
+		if (y0 >= first && y0 <= last && (mode == LineMode::Overlay || m_framebuffer->DepthTestAndSet(x0, y0, depth)))
 		{
 			Color color;
 			color.r = (uint8_t)(v0.color.r + (v1.color.r - v0.color.r) * t);
