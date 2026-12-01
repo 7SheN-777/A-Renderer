@@ -2,14 +2,32 @@
 #define UNICODE
 #endif // !UNICODE
 #include "BaseWindow.h"
-#include "Render.h"
-#include "Logger.h"
+#include "World/WorldFactory.h"
+#include <shellapi.h>
+#include <string_view>
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow)
 {
+	int argc = 0;
+	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+	if (!argv)
+		return 1;
+
+	WorldKind kind = WorldKind::TwoD;
+	for (int i = 1; i < argc; ++i)
+	{
+		const std::wstring_view arg(argv[i]);
+		if (arg == L"--3d")
+			kind = WorldKind::ThreeD;
+		else if (arg == L"--2d")
+			kind = WorldKind::TwoD;
+	}
+	LocalFree(argv);
+
+	const wchar_t* worldTitle = kind == WorldKind::ThreeD ? L"3D World" : L"2D World";
 	BaseWindow window;
 
-	if (!window.Create(L"My window", WS_OVERLAPPEDWINDOW))
+	if (!window.Create(worldTitle, WS_OVERLAPPEDWINDOW))
 	{
 		return 0;
 	}
@@ -20,17 +38,15 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	FrameBuffer fb(rc.right - rc.left, rc.bottom - rc.top);
 	window.SetFrameBuffer(&fb);
 
-	// 渲染器持有画布与相机；场景只负责数据与每帧更新
-	Renderer renderer;
-	renderer.Attach(&fb);
-
-	DemoScene scene;
+	std::unique_ptr<IWorld> world = CreateWorld(kind, fb);
+	int viewportWidth = fb.GetWidth();
+	int viewportHeight = fb.GetHeight();
+	world->OnResize(viewportWidth, viewportHeight);
 
 	LARGE_INTEGER freq, prev, now;
 	QueryPerformanceFrequency(&freq);
 	QueryPerformanceCounter(&prev);
 
-	const Color clearColor{ 30, 30, 30, 255 };
 	bool running = true;
 
 	//FPS
@@ -54,6 +70,14 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 			DispatchMessage(&msg);
 		}
 
+		if (!running) break;
+		if (fb.Empty())
+		{
+			WaitMessage();
+			QueryPerformanceCounter(&prev);
+			continue;
+		}
+
 		// 计算真实帧间隔
 		QueryPerformanceCounter(&now);
 
@@ -72,7 +96,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 			FPS = FrameCount / FPSTimer;
 
 			wchar_t Title[128];
-			swprintf_s(Title, L"My window | FPS: %.1f", FPS);
+			swprintf_s(Title, L"%ls | FPS: %.1f", worldTitle, FPS);
 
 			SetWindowTextW(window.GetHWND(), Title);
 
@@ -82,17 +106,15 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
 
 
-		// 更新场景
-		scene.Update(deltaTime, renderer.GetWorldBounds());
+		if (fb.GetWidth() != viewportWidth || fb.GetHeight() != viewportHeight)
+		{
+			viewportWidth = fb.GetWidth();
+			viewportHeight = fb.GetHeight();
+			world->OnResize(viewportWidth, viewportHeight);
+		}
 
-		// 获取物理世界的插值比例
-		const float Alpha = scene.GetInterpolationAlpha();
-
-		// 绘制
-		renderer.BeginFrame(clearColor);
-
-		scene.Draw(renderer, Alpha);
-
+		world->Update(deltaTime);
+		world->Render();
 		window.Present(fb);
 	}
 

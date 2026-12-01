@@ -1,0 +1,39 @@
+#pragma once
+
+#include "Rasterizer.h"
+#include <array>
+#include <vector>
+
+struct Camera3D
+{
+    Vec3f position{ 0, 0, 5 };
+    Vec3f target{};
+    float aspect = 1;
+    float verticalFov = 1.04719755f;
+    float nearPlane = 0.1f;
+    float farPlane = 100;
+
+    Mat4x4 ViewProjection() const;
+};
+
+struct Mesh3D
+{
+    struct Triangle
+    {
+        std::array<size_t, 3> indices;
+        Color color;
+    };
+
+    std::vector<Vec3f> positions;
+    std::vector<Triangle> triangles;
+};
+
+class Renderer3D
+{
+public:
+    explicit Renderer3D(FrameBuffer& target) { m_rasterizer.Attach(&target); }
+    void DrawMesh(const Mesh3D& mesh, const Mat4x4& model, const Camera3D& camera);
+
+private:
+    Rasterizer m_rasterizer;
+};

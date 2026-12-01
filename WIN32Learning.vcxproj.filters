@@ -30,6 +30,12 @@
     <ClCompile Include="include\Renderer\Rasterizer.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="include\Renderer\Renderer3D.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="include\World\World3D.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
     <ClCompile Include="include\Physics\PhysicsWorld.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
@@ -38,6 +44,18 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="include\World\IWorld.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\World2D.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\World3D.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\WorldFactory.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
     <ClInclude Include="include\Platform\BaseWindow.h">
       <Filter>头文件</Filter>
     </ClInclude>
@@ -51,6 +69,9 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="include\Renderer\Rasterizer.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Renderer\Renderer3D.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="include\Math\Vertex.h">

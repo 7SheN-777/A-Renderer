@@ -128,8 +128,6 @@ void Rasterizer::DrawTriangle(const Vertex& v0, const Vertex& v1, const Vertex& 
 	minY = Clamp(minY, 0, m_framebuffer->GetHeight() - 1);
 	maxY = Clamp(maxY, 0, m_framebuffer->GetHeight() - 1);
 
-	const bool ccw = area > 0;
-
 	for (int Y = minY; Y <= maxY; ++Y)
 	{
 		for (int X = minX; X <= maxX; ++X)
@@ -140,7 +138,7 @@ void Rasterizer::DrawTriangle(const Vertex& v0, const Vertex& v1, const Vertex& 
 			const float w1 = (float)EdgeFunction(v2.position, v0.position, p) / area;
 			const float w2 = (float)EdgeFunction(v0.position, v1.position, p) / area;
 
-			const bool inside = ccw ? (w0 >= 0 && w1 >= 0 && w2 >= 0) : (w0 <= 0 && w1 <= 0 && w2 <= 0);
+			const bool inside = w0 >= 0 && w1 >= 0 && w2 >= 0;
 
 			if (!inside) continue;
 
@@ -150,6 +148,7 @@ void Rasterizer::DrawTriangle(const Vertex& v0, const Vertex& v1, const Vertex& 
 				color.r = (uint8_t)(w0 * v0.color.r + w1 * v1.color.r + w2 * v2.color.r);
 				color.g = (uint8_t)(w0 * v0.color.g + w1 * v1.color.g + w2 * v2.color.g);
 				color.b = (uint8_t)(w0 * v0.color.b + w1 * v1.color.b + w2 * v2.color.b);
+				color.a = (uint8_t)(w0 * v0.color.a + w1 * v1.color.a + w2 * v2.color.a);
 				m_framebuffer->SetPixel(X, Y, color);
 			}
 		}
