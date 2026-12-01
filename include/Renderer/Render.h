@@ -67,6 +67,9 @@ public:
         );
     }
 
+    void BeginBatch() { m_rasterizer.BeginBatch(); }
+    void EndBatch() { m_rasterizer.EndBatch(); }
+
     void BeginFrame(Color clearColor);
 
     void DrawLine(const Vertex2f& v0, const Vertex2f& v1);

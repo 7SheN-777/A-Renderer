@@ -12,6 +12,9 @@ public:
 	FrameBuffer* GetFrameBuffer() const { return m_framebuffer; }
 	bool Ready() const { return m_framebuffer != nullptr && !m_framebuffer->Empty(); }
 
+	void BeginBatch();
+	void EndBatch();
+
 	int GetWidth() const;
 	int GetHeight() const;
 
@@ -29,5 +32,24 @@ public:
 	void DrawTriangle(const Vertex& v0, const Vertex& v1, const Vertex& v2);
 
 private:
+	enum class Primitive { Line, Disc, Triangle };
+	struct Command
+	{
+		Primitive type;
+		Vertex a{}, b{}, c{};
+		Vec2f center{};
+		float radius{};
+	};
+
+	void Queue(const Command& command, int minY, int maxY);
+	void DrawRows(const Command& command, int first, int last);
+	void LineRows(const Vertex& a, const Vertex& b, int first, int last);
+	void DiscRows(Vec2f center, float radius, float depth, Color color, int first, int last);
+	void TriangleRows(const Vertex& a, const Vertex& b, const Vertex& c, int first, int last);
+
+	static constexpr int bandHeight = 16;
+	bool m_batching = false;
+	std::vector<Command> m_commands;
+	std::vector<std::vector<size_t>> m_bands;
 	FrameBuffer* m_framebuffer = nullptr;
 };

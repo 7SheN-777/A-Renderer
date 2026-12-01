@@ -19,7 +19,9 @@ public:
     void Render() override
     {
         m_renderer.BeginFrame({ 30, 30, 30, 255 });
+        m_renderer.BeginBatch();
         m_scene.Draw(m_renderer, m_scene.GetInterpolationAlpha());
+        m_renderer.EndBatch();
     }
 
     void OnResize(int, int) override

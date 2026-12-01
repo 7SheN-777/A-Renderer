@@ -29,19 +29,30 @@ namespace
         {1,0,0,1}, {-1,0,0,1}, {0,1,0,1}, {0,-1,0,1}, {0,0,1,0}, {0,0,-1,1}
     };
 
-    void ClipPlane(const std::vector<Vec4f>& input, Vec4f plane, std::vector<Vec4f>& output)
+    struct ClipVertex
+    {
+        Vec4f position;
+        Vec4f color;
+    };
+
+    Vec4f Lerp4(Vec4f a, Vec4f b, float t)
+    {
+        return {a.x + (b.x-a.x)*t, a.y + (b.y-a.y)*t,
+                a.z + (b.z-a.z)*t, a.w + (b.w-a.w)*t};
+    }
+
+    void ClipPlane(const std::vector<ClipVertex>& input, Vec4f plane, std::vector<ClipVertex>& output)
     {
         output.clear();
-        Vec4f a = input.back();
-        float da = Dot(a, plane);
-        for (Vec4f b : input)
+        ClipVertex a = input.back();
+        float da = Dot(a.position, plane);
+        for (ClipVertex b : input)
         {
-            const float db = Dot(b, plane);
+            const float db = Dot(b.position, plane);
             if ((da < 0 && db > 0) || (da > 0 && db < 0))
             {
                 const float t = da / (da - db);
-                output.push_back({a.x + (b.x-a.x)*t, a.y + (b.y-a.y)*t,
-                                  a.z + (b.z-a.z)*t, a.w + (b.w-a.w)*t});
+                output.push_back({Lerp4(a.position, b.position, t), Lerp4(a.color, b.color, t)});
             }
             if (db >= 0)
                 output.push_back(b);
@@ -64,32 +75,70 @@ void Renderer3D::DrawMesh(const Mesh3D& mesh, const Mat4x4& model, const Camera3
         return;
 
     const Mat4x4 transform = Multiply(camera.ViewProjection(), model);
-    std::vector<Vec4f> vertices;
-    vertices.reserve(mesh.positions.size());
-    for (Vec3f p : mesh.positions)
-        vertices.push_back(Multiply(transform, Vec4f{p.x, p.y, p.z, 1}));
-
     const int width = m_rasterizer.GetWidth();
     const int height = m_rasterizer.GetHeight();
-    std::vector<Vec4f> polygon, scratch;
+    struct Projected
+    {
+        Vec4f clip;
+        unsigned outside;
+        Vertex screen;
+    };
+    const bool shaded = mesh.vertexColors.size() == mesh.positions.size();
+    std::vector<Projected> vertices;
+    vertices.reserve(mesh.positions.size());
+    for (size_t i = 0; i < mesh.positions.size(); ++i)
+    {
+        const Vec3f p = mesh.positions[i];
+        const Vec4f clip = Multiply(transform, Vec4f{p.x, p.y, p.z, 1});
+        unsigned mask = 0;
+        for (unsigned plane = 0; plane < 6; ++plane)
+            if (Dot(clip, planes[plane]) < 0) mask |= 1u << plane;
+        const Color color = shaded ? mesh.vertexColors[i] : Color{};
+        Vertex screen{};
+        if (!mask) screen = ToScreen(clip, width, height, color);
+        vertices.push_back({clip, mask, screen});
+    }
+
+    std::vector<ClipVertex> polygon, scratch;
     for (const auto& face : mesh.triangles)
     {
         const auto& i = face.indices;
         if (i[0] >= vertices.size() || i[1] >= vertices.size() || i[2] >= vertices.size())
             continue;
-        polygon = {vertices[i[0]], vertices[i[1]], vertices[i[2]]};
-        for (Vec4f plane : planes)
+        const auto& a = vertices[i[0]];
+        const auto& b = vertices[i[1]];
+        const auto& c = vertices[i[2]];
+        if (a.outside & b.outside & c.outside) continue;
+        const unsigned crossing = a.outside | b.outside | c.outside;
+        if (!crossing)
         {
-            ClipPlane(polygon, plane, scratch);
+            Vertex va = a.screen, vb = b.screen, vc = c.screen;
+            if (!shaded) va.color = vb.color = vc.color = face.color;
+            m_rasterizer.DrawTriangle(va, vb, vc);
+            continue;
+        }
+
+        polygon.clear();
+        for (size_t index : i)
+        {
+            const Color color = shaded ? mesh.vertexColors[index] : face.color;
+            polygon.push_back({vertices[index].clip,
+                {float(color.r), float(color.g), float(color.b), float(color.a)}});
+        }
+        for (unsigned plane = 0; plane < 6 && polygon.size() >= 3; ++plane)
+        {
+            if (!(crossing & (1u << plane))) continue;
+            ClipPlane(polygon, planes[plane], scratch);
             polygon.swap(scratch);
-            if (polygon.size() < 3)
-                break;
         }
-        for (size_t j = 2; j < polygon.size(); ++j)
+        auto screen = [&](const ClipVertex& v)
         {
-            m_rasterizer.DrawTriangle(ToScreen(polygon[0], width, height, face.color),
-                                      ToScreen(polygon[j-1], width, height, face.color),
-                                      ToScreen(polygon[j], width, height, face.color));
-        }
+            const auto& rgb = v.color;
+            return ToScreen(v.position, width, height,
+                {uint8_t(std::lround(rgb.x)), uint8_t(std::lround(rgb.y)),
+                 uint8_t(std::lround(rgb.z)), uint8_t(std::lround(rgb.w))});
+        };
+        for (size_t j = 2; j < polygon.size(); ++j)
+            m_rasterizer.DrawTriangle(screen(polygon[0]), screen(polygon[j-1]), screen(polygon[j]));
     }
 }

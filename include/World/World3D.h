@@ -1,7 +1,7 @@
 #pragma once
 
 #include "IWorld.h"
-#include "Renderer3D.h"
+#include "Scene3D.h"
 
 class World3D final : public IWorld
 {
@@ -15,8 +15,7 @@ private:
     FrameBuffer& m_target;
     Renderer3D m_renderer;
     Camera3D m_camera;
-    Mesh3D m_cube;
-    float m_angle = 0;
+    Scene3D m_scene;
     float m_orbit = 0.55f;
-    float m_distance = 5.0f;
+    float m_distance = 6.5f;
 };

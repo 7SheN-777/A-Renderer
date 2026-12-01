@@ -26,12 +26,16 @@ struct Mesh3D
 
     std::vector<Vec3f> positions;
     std::vector<Triangle> triangles;
+    std::vector<Color> vertexColors; // Optional, one per position.
 };
 
 class Renderer3D
 {
 public:
     explicit Renderer3D(FrameBuffer& target) { m_rasterizer.Attach(&target); }
+    void BeginBatch() { m_rasterizer.BeginBatch(); }
+    void EndBatch() { m_rasterizer.EndBatch(); }
+
     void DrawMesh(const Mesh3D& mesh, const Mat4x4& model, const Camera3D& camera);
 
 private:

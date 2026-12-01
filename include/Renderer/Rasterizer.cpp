@@ -1,4 +1,48 @@
 #include "Rasterizer.h"
+#include <ppl.h>
+
+void Rasterizer::BeginBatch()
+{
+	m_commands.clear();
+	m_bands.resize((GetHeight() + bandHeight - 1) / bandHeight);
+	for (auto& band : m_bands) band.clear();
+	m_batching = true;
+}
+
+void Rasterizer::Queue(const Command& command, int minY, int maxY)
+{
+	minY = Max(0, minY);
+	maxY = Min(GetHeight() - 1, maxY);
+	if (minY > maxY) return;
+	const size_t index = m_commands.size();
+	m_commands.push_back(command);
+	for (int band = minY / bandHeight; band <= maxY / bandHeight; ++band)
+		m_bands[band].push_back(index);
+}
+
+void Rasterizer::EndBatch()
+{
+	if (!m_batching) return;
+	m_batching = false;
+	// A band owns its color and depth rows; preserve submission order inside it.
+	concurrency::parallel_for(size_t(0), m_bands.size(), [this](size_t band)
+	{
+		const int first = int(band) * bandHeight;
+		const int last = Min(first + bandHeight, GetHeight()) - 1;
+		for (size_t index : m_bands[band])
+			DrawRows(m_commands[index], first, last);
+	});
+}
+
+void Rasterizer::DrawRows(const Command& cmd, int first, int last)
+{
+	switch (cmd.type)
+	{
+	case Primitive::Line: LineRows(cmd.a, cmd.b, first, last); break;
+	case Primitive::Disc: DiscRows(cmd.center, cmd.radius, cmd.a.depth, cmd.a.color, first, last); break;
+	case Primitive::Triangle: TriangleRows(cmd.a, cmd.b, cmd.c, first, last); break;
+	}
+}
 
 int Rasterizer::GetWidth() const
 {
@@ -12,6 +56,14 @@ int Rasterizer::GetHeight() const
 
 // 深度测试版直线：depth / color 沿端点线性插值，再逐像素做深度测试
 void Rasterizer::DrawLine(const Vertex& v0, const Vertex& v1)
+{
+	if (m_batching)
+		Queue({Primitive::Line, v0, v1}, Min(v0.position.y, v1.position.y), Max(v0.position.y, v1.position.y));
+	else
+		LineRows(v0, v1, 0, GetHeight()-1);
+}
+
+void Rasterizer::LineRows(const Vertex& v0, const Vertex& v1, int first, int last)
 {
 	if (!Ready()) return;
 
@@ -35,7 +87,7 @@ void Rasterizer::DrawLine(const Vertex& v0, const Vertex& v1)
 		const float t = (steps == 0) ? 0.0f : float(step) / float(steps);
 		const float depth = v0.depth + (v1.depth - v0.depth) * t;
 
-		if (m_framebuffer->DepthTestAndSet(x0, y0, depth))
+		if (y0 >= first && y0 <= last && m_framebuffer->DepthTestAndSet(x0, y0, depth))
 		{
 			Color color;
 			color.r = (uint8_t)(v0.color.r + (v1.color.r - v0.color.r) * t);
@@ -73,6 +125,21 @@ void Rasterizer::DrawLine(Vec2f a, Vec2f b, float depth, Color color)
 // 逐行扫描线填充的实心圆盘，带深度测试
 void Rasterizer::DrawDisc(Vec2f center, float radius, float depth, Color color)
 {
+	if (m_batching)
+	{
+		Command cmd{Primitive::Disc};
+		cmd.center = center;
+		cmd.radius = radius;
+		cmd.a.color = color;
+		cmd.a.depth = depth;
+		Queue(cmd, int(floorf(center.y-radius)), int(ceilf(center.y+radius)));
+	}
+	else
+		DiscRows(center, radius, depth, color, 0, GetHeight()-1);
+}
+
+void Rasterizer::DiscRows(Vec2f center, float radius, float depth, Color color, int first, int last)
+{
 	if (!Ready()) return;
 	if (radius <= 0.0f) return;
 
@@ -80,8 +147,8 @@ void Rasterizer::DrawDisc(Vec2f center, float radius, float depth, Color color)
 	const int maxY = m_framebuffer->GetHeight() - 1;
 	if (maxX < 0 || maxY < 0) return;
 
-	const int yBegin = Clamp(int(floorf(center.y - radius)), 0, maxY);
-	const int yEnd = Clamp(int(ceilf(center.y + radius)), 0, maxY);
+	const int yBegin = Max(first, int(floorf(center.y - radius)));
+	const int yEnd = Min(last, int(ceilf(center.y + radius)));
 
 	const float r2 = radius * radius;
 
@@ -113,6 +180,15 @@ static int EdgeFunction(Vec2i a, Vec2i b, Vec2i c)
 
 void Rasterizer::DrawTriangle(const Vertex& v0, const Vertex& v1, const Vertex& v2)
 {
+	if (m_batching)
+		Queue({Primitive::Triangle, v0, v1, v2}, Min3(v0.position.y,v1.position.y,v2.position.y),
+		      Max3(v0.position.y,v1.position.y,v2.position.y));
+	else
+		TriangleRows(v0, v1, v2, 0, GetHeight()-1);
+}
+
+void Rasterizer::TriangleRows(const Vertex& v0, const Vertex& v1, const Vertex& v2, int first, int last)
+{
 	if (!Ready()) return;
 
 	const int area = EdgeFunction(v0.position, v1.position, v2.position);
@@ -125,8 +201,8 @@ void Rasterizer::DrawTriangle(const Vertex& v0, const Vertex& v1, const Vertex& 
 
 	minX = Clamp(minX, 0, m_framebuffer->GetWidth() - 1);
 	maxX = Clamp(maxX, 0, m_framebuffer->GetWidth() - 1);
-	minY = Clamp(minY, 0, m_framebuffer->GetHeight() - 1);
-	maxY = Clamp(maxY, 0, m_framebuffer->GetHeight() - 1);
+	minY = Max(minY, first);
+	maxY = Min(maxY, last);
 
 	for (int Y = minY; Y <= maxY; ++Y)
 	{

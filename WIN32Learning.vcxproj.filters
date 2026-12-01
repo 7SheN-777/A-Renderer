@@ -36,6 +36,12 @@
     <ClCompile Include="include\World\World3D.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="include\World\SceneObject3D.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="include\World\Scene3D.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
     <ClCompile Include="include\Physics\PhysicsWorld.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
@@ -51,6 +57,12 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="include\World\World3D.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\SceneObject3D.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\World\Scene3D.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="include\World\WorldFactory.h">

@@ -143,6 +143,8 @@
     <ClCompile Include="include\Renderer\Rasterizer.cpp" />
     <ClCompile Include="include\Renderer\Renderer3D.cpp" />
     <ClCompile Include="include\World\World3D.cpp" />
+    <ClCompile Include="include\World\SceneObject3D.cpp" />
+    <ClCompile Include="include\World\Scene3D.cpp" />
     <ClCompile Include="include\Physics\PhysicsWorld.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -159,6 +161,8 @@
     <ClInclude Include="include\World\IWorld.h" />
     <ClInclude Include="include\World\World2D.h" />
     <ClInclude Include="include\World\World3D.h" />
+    <ClInclude Include="include\World\SceneObject3D.h" />
+    <ClInclude Include="include\World\Scene3D.h" />
     <ClInclude Include="include\World\WorldFactory.h" />
     <ClInclude Include="include\Platform\BaseWindow.h" />
     <ClInclude Include="include\Platform\FrameBuffer.h" />
