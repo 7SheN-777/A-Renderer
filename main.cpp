@@ -39,6 +39,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	window.SetFrameBuffer(&fb);
 
 	std::unique_ptr<IWorld> world = CreateWorld(kind, fb);
+	if (kind == WorldKind::ThreeD)
+		window.SetRightDragHandler([&world](int dx, int dy) { world->OnMouseLook(dx, dy); });
 	int viewportWidth = fb.GetWidth();
 	int viewportHeight = fb.GetHeight();
 	world->OnResize(viewportWidth, viewportHeight);

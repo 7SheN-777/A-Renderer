@@ -1,4 +1,5 @@
 #include "BaseWindow.h"
+#include <windowsx.h>
 
 BOOL BaseWindow::Create(
 	PCWSTR lpWindowName,
@@ -73,6 +74,33 @@ LRESULT BaseWindow::MemberWndProc(UINT msg, WPARAM wParam, LPARAM lParam)
 {
 	switch (msg)
 	{
+	case WM_RBUTTONDOWN:
+		if (m_rightDrag)
+		{
+			m_lastMouse = {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+			SetCapture(m_hwnd);
+			m_dragging = GetCapture() == m_hwnd;
+			return 0;
+		}
+		break;
+	case WM_MOUSEMOVE:
+		if (m_dragging && (wParam & MK_RBUTTON))
+		{
+			const POINT next{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+			m_rightDrag(next.x - m_lastMouse.x, next.y - m_lastMouse.y);
+			m_lastMouse = next;
+			return 0;
+		}
+		break;
+	case WM_RBUTTONUP:
+	case WM_KILLFOCUS:
+	case WM_CANCELMODE:
+		if (m_dragging && GetCapture() == m_hwnd) ReleaseCapture();
+		m_dragging = false;
+		break;
+	case WM_CAPTURECHANGED:
+		m_dragging = false;
+		break;
 	case WM_PAINT:{
 		PAINTSTRUCT ps;
 		HDC hdc = BeginPaint(m_hwnd, &ps);
@@ -86,9 +114,8 @@ LRESULT BaseWindow::MemberWndProc(UINT msg, WPARAM wParam, LPARAM lParam)
 	case WM_SIZE:
 		OnResize(LOWORD(lParam), HIWORD(lParam));
 		return 0;
-	default:
-		return DefWindowProc(m_hwnd, msg, wParam, lParam);
 	}
+	return DefWindowProc(m_hwnd, msg, wParam, lParam);
 }
 
 void BaseWindow::Present(const FrameBuffer& fb, HDC hdc)

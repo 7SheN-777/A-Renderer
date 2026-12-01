@@ -1,7 +1,9 @@
 #include "World3D.h"
 
 World3D::World3D(FrameBuffer& target) : m_target(target), m_renderer(target)
-{}
+{
+    m_camera.position = Vec3f{std::sin(0.55f), 0.45f, std::cos(0.55f)} * 6.5f;
+}
 
 void World3D::OnResize(int width, int height)
 {
@@ -11,16 +13,29 @@ void World3D::OnResize(int width, int height)
 
 void World3D::Update(float deltaTime)
 {
-    constexpr float turn = 6.2831853f;
     m_scene.Update(deltaTime);
-    if (GetActiveWindow())
+    if (!GetActiveWindow()) return;
+
+    auto down = [](int key) { return GetKeyState(key) < 0; };
+    constexpr float turnSpeed = 1.5f; // radians per second
+    const int yaw = down(VK_RIGHT) - down(VK_LEFT);
+    const int pitch = down(VK_UP) - down(VK_DOWN);
+    if (yaw || pitch)
+        m_camera.Turn(yaw * turnSpeed * deltaTime, pitch * turnSpeed * deltaTime);
+
+    const Vec2f movement{float(down('D') - down('A')), float(down('W') - down('S'))};
+    if (movement.x || movement.y)
     {
-        auto down = [](int key) { return GetKeyState(key) < 0; };
-        m_orbit = std::fmod(m_orbit + (down(VK_RIGHT) - down(VK_LEFT)) * deltaTime, turn);
-        m_distance = Clamp(m_distance + (down(VK_DOWN) - down(VK_UP)) * deltaTime * 3, 2.0f, 15.0f);
+        constexpr float moveSpeed = 4.0f; // world units per second
+        const Vec2f step = Normalize(movement) * (moveSpeed * deltaTime);
+        m_camera.MoveLocal(step.x, step.y);
     }
-    m_camera.position = m_camera.target +
-        Vec3f{std::sin(m_orbit), 0.45f, std::cos(m_orbit)} * m_distance;
+}
+
+void World3D::OnMouseLook(int dx, int dy)
+{
+    constexpr float radiansPerPixel = 0.003f;
+    m_camera.Turn(dx * radiansPerPixel, -dy * radiansPerPixel);
 }
 
 void World3D::OnKeyPressed(unsigned int key)

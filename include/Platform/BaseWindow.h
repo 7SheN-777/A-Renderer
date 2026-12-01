@@ -4,12 +4,17 @@
 #endif // !UNICODE
 
 #include <windows.h>
+#include <functional>
+#include <utility>
 #include "FrameBuffer.h"
 
 class BaseWindow
 {
 private:
 	HWND m_hwnd;
+	std::function<void(int, int)> m_rightDrag;
+	POINT m_lastMouse{};
+	bool m_dragging = false;
 	FrameBuffer* m_frameBuffer = nullptr;
 public:
 	BaseWindow() : m_hwnd(NULL) {}
@@ -29,6 +34,11 @@ public:
 	HWND GetHWND() const { return m_hwnd; }
 
 	static LRESULT CALLBACK StaticWindowProc(HWND hwnd, UINT msg, WPARAM wPara, LPARAM lParam);
+
+	void SetRightDragHandler(std::function<void(int, int)> handler)
+	{
+		m_rightDrag = std::move(handler);
+	}
 
 	void SetFrameBuffer(FrameBuffer* fb) 
 	{

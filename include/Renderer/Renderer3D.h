@@ -13,6 +13,8 @@ struct Camera3D
     float nearPlane = 0.1f;
     float farPlane = 100;
 
+    void Turn(float yawDelta, float pitchDelta);
+    void MoveLocal(float rightDistance, float forwardDistance);
     Mat4x4 ViewProjection() const;
 };
 

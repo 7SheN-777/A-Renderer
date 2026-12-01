@@ -15,6 +15,14 @@ public:
         m_restitution = value;
     }
 
+    float Friction() const { return m_friction; }
+    void SetFriction(float value)
+    {
+        if (!std::isfinite(value) || value < 0)
+            throw std::invalid_argument("Friction must be finite and nonnegative");
+        m_friction = value;
+    }
+
     Vec3f AngularVelocity() const { return m_angularVelocity; }
     void SetAngularVelocity(Vec3f radiansPerSecond) { m_angularVelocity = radiansPerSecond; }
     Vec3f LocalInverseInertia() const { return m_localInverseInertia; }
@@ -28,6 +36,7 @@ private:
     friend class PhysicsWorld3D;
     float m_inverseMass = 0; // Zero denotes a static body.
     float m_restitution = 0;
+    float m_friction = 0;
     Vec3f m_localInverseInertia{};
     Vec3f m_angularVelocity{}; // World space, radians per second.
     Vec3f m_velocity{};

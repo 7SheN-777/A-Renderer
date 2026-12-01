@@ -1,5 +1,26 @@
 #include "Renderer3D.h"
 
+void Camera3D::Turn(float yawDelta, float pitchDelta)
+{
+    const Vec3f forward = Normalize(target - position);
+    const float yaw = std::atan2(forward.x, -forward.z) + yawDelta;
+    constexpr float maxPitch = 1.48352986f; // 85 degrees.
+    const float pitch = Clamp(std::asin(Clamp(forward.y, -1.0f, 1.0f)) + pitchDelta,
+                              -maxPitch, maxPitch);
+    const float horizontal = std::cos(pitch);
+    target = position + Vec3f{horizontal * std::sin(yaw), std::sin(pitch),
+                              -horizontal * std::cos(yaw)};
+}
+
+void Camera3D::MoveLocal(float rightDistance, float forwardDistance)
+{
+    const Vec3f forward = Normalize(target - position);
+    const Vec3f right = Normalize(Cross(forward, Vec3f{0, 1, 0}));
+    const Vec3f offset = right * rightDistance + forward * forwardDistance;
+    position = position + offset;
+    target = target + offset;
+}
+
 Mat4x4 Camera3D::ViewProjection() const
 {
     const Vec3f back = Normalize(position - target);
