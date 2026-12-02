@@ -1,3 +1,5 @@
+﻿// BaseWindow 创建和管理 Win32 窗口，分派窗口消息、转发右键拖动，并将帧缓冲显示到客户区。
+
 #pragma once
 #ifndef UNICODE
 #define UNICODE

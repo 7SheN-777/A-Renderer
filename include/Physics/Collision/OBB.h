@@ -1,3 +1,5 @@
+﻿// OBB 用中心、三条世界空间朝向轴和半尺寸描述有向包围盒，供碰撞检测和调试线框共用。
+
 #pragma once
 #include "CoreMath.h"
 #include <array>

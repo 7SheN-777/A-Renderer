@@ -1,3 +1,7 @@
+﻿// Camera3D 维护视点和投影参数，提供局部移动、转向及观察投影矩阵。
+// Mesh3D 保存局部顶点和索引网格，内部 Triangle 记录三个顶点索引及面颜色。
+// Renderer3D 负责顶点变换、视锥裁剪和屏幕映射，再把图元交给光栅器。
+
 #pragma once
 
 #include "Rasterizer.h"

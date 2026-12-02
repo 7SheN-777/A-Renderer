@@ -46,6 +46,9 @@
     <ClCompile Include="include\Physics\Dynamics\PhysicsWorld3D.cpp">
       <Filter>Physics\Dynamics</Filter>
     </ClCompile>
+    <ClCompile Include="include\Physics\Solver\ContactSolver3D.cpp">
+      <Filter>Physics\Solver</Filter>
+    </ClCompile>
     <ClCompile Include="include\Physics\PhysicsWorld.cpp">
       <Filter>Physics</Filter>
     </ClCompile>
@@ -99,6 +102,9 @@
     <ClInclude Include="include\Physics\Dynamics\RigidBody3D.h">
       <Filter>Physics\Dynamics</Filter>
     </ClInclude>
+    <ClInclude Include="include\Physics\Dynamics\InertiaTensor.h">
+      <Filter>Physics\Dynamics</Filter>
+    </ClInclude>
     <ClInclude Include="include\Physics\Integrator\BackwardEuler.h">
       <Filter>Physics\Integrator</Filter>
     </ClInclude>
@@ -121,6 +127,9 @@
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Solver\JacobiSolver.h">
+      <Filter>Physics\Solver</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Solver\ContactSolver3D.h">
       <Filter>Physics\Solver</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Spring.h">

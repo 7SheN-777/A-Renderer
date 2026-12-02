@@ -1,3 +1,5 @@
+﻿// WorldKind 表示启动时选定的世界类型，CreateWorld 据此构造实现 IWorld 的二维或三维世界。
+
 #pragma once
 
 #include "World2D.h"

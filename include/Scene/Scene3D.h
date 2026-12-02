@@ -1,3 +1,5 @@
+﻿// Scene3D 创建并持有三维演示场景的物体，将刚体注册到物理世界，负责场景更新、网格绘制和可选的包围盒绘制。
+
 #pragma once
 
 #include "Objects/SceneObject3D.h"

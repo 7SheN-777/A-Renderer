@@ -1,3 +1,6 @@
+// ParticleState 保存单个粒子的积分状态；SpringState 保存弹簧端点及参数。
+// PhysicsState 将粒子与弹簧状态汇集成一次积分所需的场景快照。
+
 
 #pragma once
 

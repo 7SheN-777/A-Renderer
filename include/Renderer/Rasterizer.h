@@ -1,3 +1,6 @@
+// Rasterizer 将屏幕空间的线段、圆盘和三角形写入帧缓冲，可按水平分带并行绘制。
+// Primitive 标识图元类型，Command 保存批处理所需的绘制参数，LineMode 控制线段的深度测试或叠加显示。
+
 #pragma once
 #include "FrameBuffer.h"
 #include "CoreMath.h"

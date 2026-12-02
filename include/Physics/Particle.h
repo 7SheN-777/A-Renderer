@@ -1,3 +1,5 @@
+// Particle2D 保存单个二维粒子的运动状态、质量和半径，并利用前后两个物理步的位置计算绘制位置。
+
 #pragma once
 #include "CoreMath.h"
 

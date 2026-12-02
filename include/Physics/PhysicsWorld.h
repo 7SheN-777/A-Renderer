@@ -1,3 +1,6 @@
+// PhysicsWorld 管理二维粒子和弹簧，按固定步长调用积分器，并处理粒子间及窗口边界的碰撞。
+// ParticleContact 记录一对接触粒子、接触法线和穿透深度，供位置与速度修正使用。
+
 #pragma once
 
 #include "Particle.h"

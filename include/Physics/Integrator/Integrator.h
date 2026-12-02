@@ -1,3 +1,5 @@
+// Integrator 定义二维积分接口，接收物理状态、步长和受力计算回调，由具体积分方法更新状态。
+
 #pragma once
 
 #include "ParticleState.h"

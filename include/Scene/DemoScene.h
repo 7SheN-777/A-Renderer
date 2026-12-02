@@ -1,3 +1,6 @@
+// Scene 定义二维场景的更新、绘制和插值接口；DemoScene 创建粒子与弹簧并驱动物理演示。
+// 内部 Triangle 保存三个用于二维绘制的世界空间顶点。
+
 #pragma once
 
 #include "Render.h"

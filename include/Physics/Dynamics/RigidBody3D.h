@@ -1,3 +1,5 @@
+﻿// RigidBody3D 保存单个刚体的质量与惯性参数、线速度、角速度、外力及接触材质参数；位姿由场景物体保存。
+
 #pragma once
 
 #include "CoreMath.h"

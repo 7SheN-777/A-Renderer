@@ -1,3 +1,5 @@
+﻿// World3D 协调三维场景、摄像机和渲染批次，处理视角输入、投影宽高比及包围盒显示开关。
+
 #pragma once
 
 #include "IWorld.h"

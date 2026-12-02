@@ -1,3 +1,5 @@
+// Camera2D 将二维世界坐标映射到屏幕；Renderer 使用相机变换图元，并交给 Rasterizer 绘制。
+
 #pragma once
 
 #include "Rasterizer.h"

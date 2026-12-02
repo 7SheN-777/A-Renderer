@@ -1,3 +1,5 @@
+// JacobiSolver 迭代求解线性方程组，以相邻两轮解的最大变化判断收敛。
+
 #pragma once
 
 #include <vector>

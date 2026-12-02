@@ -1,3 +1,5 @@
+// BackwardEuler 根据粒子质量、外力和弹簧刚度组装线性方程，调用 JacobiSolver 求出下一步的位置并更新速度。
+
 
 #pragma once
 

@@ -1,3 +1,5 @@
+﻿// World2D 将二维场景和渲染器接入主循环，传入世界边界，并使用物理插值系数绘制场景。
+
 #pragma once
 
 #include "IWorld.h"

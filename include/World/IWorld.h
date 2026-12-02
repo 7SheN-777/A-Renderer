@@ -1,3 +1,5 @@
+﻿// IWorld 定义应用驱动一个世界所需的更新、绘制、尺寸变化和输入接口。
+
 #pragma once
 
 class IWorld

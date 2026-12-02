@@ -1,3 +1,5 @@
+﻿// OBBContact 保存 SAT 检测得到的法线、穿透深度和世界空间接触点，供刚体求解器使用。
+
 #pragma once
 #include "OBB.h"
 #include <optional>

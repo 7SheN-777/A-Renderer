@@ -1,3 +1,6 @@
+﻿// SceneObject3D 保存物体的位姿、网格和可选刚体组件，并从位姿生成模型矩阵和碰撞包围盒。
+// Box3D 按半尺寸生成盒体网格；Sphere3D 按半径生成球面网格，两者复用基类的位姿与 OBB。
+
 #pragma once
 
 #include "Renderer3D.h"

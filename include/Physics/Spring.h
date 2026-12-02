@@ -1,3 +1,5 @@
+// Spring 连接两个粒子，保存原长、刚度与阻尼，并计算弹簧力及二维刚度矩阵分量。
+
 #pragma once
 #include "Particle.h"
 #include "Integrator/ParticleState.h"

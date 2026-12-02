@@ -1,3 +1,5 @@
+﻿// SemiImplicitEuler 先用加速度更新速度，再用新速度推进粒子位置。
+
 #pragma once
 
 #include "Integrator.h"

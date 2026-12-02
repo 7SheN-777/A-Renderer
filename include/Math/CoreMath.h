@@ -1,3 +1,7 @@
+// Vec2i、Vec2f、Vec3i、Vec3f、Vec4i、Vec4f 分别保存二维至四维的整数或浮点坐标与向量。
+// Mat3x3 和 Mat4x4 保存矩阵元素；三维变换使用 Mat4x4 左乘列向量。
+// Rect2f 用两个坐标轴的最小值和最大值描述二维范围。
+
 #pragma once
 #include <cmath>
 

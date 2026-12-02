@@ -1,3 +1,5 @@
+// Color 表示一个像素的 RGBA 通道；FrameBuffer 管理颜色与深度缓冲，提供清屏、深度测试和像素读写。
+
 #pragma once
 #ifndef UNICODE
 #define UNICODE

@@ -1,3 +1,5 @@
+// ForwardEuler 用步进前的速度更新位置，再用该步的加速度更新速度。
+
 #pragma once
 
 #include "Integrator.h"

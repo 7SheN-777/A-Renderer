@@ -138,6 +138,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="include\Physics\Collision\SAT.cpp" />
     <ClCompile Include="include\Physics\Dynamics\PhysicsWorld3D.cpp" />
+    <ClCompile Include="include\Physics\Solver\ContactSolver3D.cpp" />
     <ClCompile Include="include\Physics\PhysicsWorld.cpp" />
     <ClCompile Include="include\Platform\BaseWindow.cpp" />
     <ClCompile Include="include\Platform\FrameBuffer.cpp" />
@@ -157,6 +158,7 @@
     <ClInclude Include="include\Physics\Collision\SAT.h" />
     <ClInclude Include="include\Physics\Dynamics\PhysicsWorld3D.h" />
     <ClInclude Include="include\Physics\Dynamics\RigidBody3D.h" />
+    <ClInclude Include="include\Physics\Dynamics\InertiaTensor.h" />
     <ClInclude Include="include\Physics\Integrator\BackwardEuler.h" />
     <ClInclude Include="include\Physics\Integrator\ForwardEuler.h" />
     <ClInclude Include="include\Physics\Integrator\Integrator.h" />
@@ -165,6 +167,7 @@
     <ClInclude Include="include\Physics\Particle.h" />
     <ClInclude Include="include\Physics\PhysicsWorld.h" />
     <ClInclude Include="include\Physics\Solver\JacobiSolver.h" />
+    <ClInclude Include="include\Physics\Solver\ContactSolver3D.h" />
     <ClInclude Include="include\Physics\Spring.h" />
     <ClInclude Include="include\Platform\BaseWindow.h" />
     <ClInclude Include="include\Platform\FrameBuffer.h" />

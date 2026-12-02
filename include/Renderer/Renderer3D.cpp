@@ -1,3 +1,6 @@
+﻿// Camera3D 实现相机移动、转向和投影；Renderer3D 将网格与线框投影到屏幕。
+// 内部 ClipVertex 携带裁剪坐标和颜色；Projected 缓存变换后的顶点、裁剪标记及屏幕顶点，供索引面复用。
+
 #include "Renderer3D.h"
 
 void Camera3D::Turn(float yawDelta, float pitchDelta)
