@@ -147,6 +147,7 @@
     <ClCompile Include="include\Renderer\Renderer3D.cpp" />
     <ClCompile Include="include\Scene\DemoScene.cpp" />
     <ClCompile Include="include\Scene\Objects\SceneObject3D.cpp" />
+    <ClCompile Include="include\Scene\LoadBoxScene.cpp" />
     <ClCompile Include="include\Scene\Scene3D.cpp" />
     <ClCompile Include="include\World\World3D.cpp" />
   </ItemGroup>
@@ -158,6 +159,7 @@
     <ClInclude Include="include\Physics\Collision\SAT.h" />
     <ClInclude Include="include\Physics\Dynamics\PhysicsWorld3D.h" />
     <ClInclude Include="include\Physics\Dynamics\RigidBody3D.h" />
+    <ClInclude Include="include\Physics\Dynamics\GravityModel3D.h" />
     <ClInclude Include="include\Physics\Dynamics\InertiaTensor.h" />
     <ClInclude Include="include\Physics\Integrator\BackwardEuler.h" />
     <ClInclude Include="include\Physics\Integrator\ForwardEuler.h" />
@@ -186,4 +188,10 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <ItemGroup>
+    <None Include="scenes\boxes.json" />
+  </ItemGroup>
+  <Target Name="CopyBoxScene" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)scenes\boxes.json" DestinationFolder="$(OutDir)scenes" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

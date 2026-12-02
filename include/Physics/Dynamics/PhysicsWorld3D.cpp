@@ -1,4 +1,5 @@
 #include "PhysicsWorld3D.h"
+#include "GravityModel3D.h"
 #include "Scene/Objects/SceneObject3D.h"
 #include <algorithm>
 #include <stdexcept>
@@ -29,6 +30,14 @@ namespace
                                {x.z,y.z,z.z,0}, {0,0,0,1}}};
         body.SetAngularVelocity(ApplyTensor(object.Bounds(), inv, momentum));
     }
+}
+
+PhysicsWorld3D::PhysicsWorld3D() : m_gravity(std::make_unique<UniformGravity3D>()) {}
+
+void PhysicsWorld3D::SetGravityModel(std::unique_ptr<GravityModel3D> model)
+{
+    if (!model) throw std::invalid_argument("Gravity model must be present");
+    m_gravity = std::move(model);
 }
 
 PhysicsWorld3D::~PhysicsWorld3D()
@@ -88,13 +97,13 @@ void PhysicsWorld3D::Update(double elapsedSeconds)
 
 void PhysicsWorld3D::Step(float dt)
 {
-    constexpr Vec3f gravity{0, -9.81f, 0};
+    m_gravity->AccumulateForces(m_objects);
     for (SceneObject3D* object : m_objects)
     {
         auto& body = *object->m_body;
         if (body.m_inverseMass > 0)
         {
-            const Vec3f acceleration = gravity + body.m_force * body.m_inverseMass;
+            const Vec3f acceleration = body.m_force * body.m_inverseMass;
             body.m_velocity = body.m_velocity + acceleration * dt;
             object->position = object->position + body.m_velocity * dt;
             AdvanceOrientation(*object, body, dt);

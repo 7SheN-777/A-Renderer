@@ -73,6 +73,9 @@
     <ClCompile Include="include\Scene\Objects\SceneObject3D.cpp">
       <Filter>Scene\Objects</Filter>
     </ClCompile>
+    <ClCompile Include="include\Scene\LoadBoxScene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="include\Scene\Scene3D.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
@@ -100,6 +103,9 @@
       <Filter>Physics\Dynamics</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Dynamics\RigidBody3D.h">
+      <Filter>Physics\Dynamics</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Physics\Dynamics\GravityModel3D.h">
       <Filter>Physics\Dynamics</Filter>
     </ClInclude>
     <ClInclude Include="include\Physics\Dynamics\InertiaTensor.h">
@@ -174,5 +180,8 @@
     <ClInclude Include="include\World\WorldFactory.h">
       <Filter>World</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="scenes\boxes.json" />
   </ItemGroup>
 </Project>

@@ -4,13 +4,17 @@
 
 #include "RigidBody3D.h"
 #include <vector>
+#include <memory>
+
+class GravityModel3D;
 
 class SceneObject3D;
 
 class PhysicsWorld3D
 {
 public:
-    PhysicsWorld3D() = default;
+    PhysicsWorld3D();
+    void SetGravityModel(std::unique_ptr<GravityModel3D> model);
     ~PhysicsWorld3D();
     PhysicsWorld3D(const PhysicsWorld3D&) = delete;
     PhysicsWorld3D& operator=(const PhysicsWorld3D&) = delete;
@@ -25,5 +29,6 @@ private:
     void Step(float dt);
 
     std::vector<SceneObject3D*> m_objects;
+    std::unique_ptr<GravityModel3D> m_gravity;
     double m_accumulator = 0;
 };

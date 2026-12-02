@@ -38,7 +38,16 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	FrameBuffer fb(rc.right - rc.left, rc.bottom - rc.top);
 	window.SetFrameBuffer(&fb);
 
-	std::unique_ptr<IWorld> world = CreateWorld(kind, fb);
+	std::unique_ptr<IWorld> world;
+	try
+	{
+		world = CreateWorld(kind, fb);
+	}
+	catch (const std::exception& error)
+	{
+		MessageBoxA(window.GetHWND(), error.what(), "World initialization failed", MB_ICONERROR);
+		return 1;
+	}
 	if (kind == WorldKind::ThreeD)
 		window.SetRightDragHandler([&world](int dx, int dy) { world->OnMouseLook(dx, dy); });
 	int viewportWidth = fb.GetWidth();
