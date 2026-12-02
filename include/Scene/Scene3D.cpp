@@ -9,13 +9,13 @@ void Scene3D::Update(float deltaTime)
 
 void Scene3D::Draw(Renderer3D& renderer, const Camera3D& camera) const
 {
-    for (const auto& object : m_boxes)
-        renderer.DrawMesh(object.Mesh(), object.ModelMatrix(), camera);
+    for (const auto& object : m_objects)
+        renderer.DrawMesh(object->Mesh(), object->ModelMatrix(), camera);
 }
 
 void Scene3D::DrawBounds(Renderer3D& renderer, const Camera3D& camera) const
 {
     const auto viewProjection = camera.ViewProjection();
-    for (const auto& object : m_boxes)
-        DrawOBBOutline(renderer, object.Bounds(), viewProjection);
+    for (const auto& object : m_objects)
+        DrawOBBOutline(renderer, object->Bounds(), viewProjection);
 }

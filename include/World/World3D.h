@@ -8,7 +8,7 @@
 class World3D final : public IWorld
 {
 public:
-    explicit World3D(FrameBuffer& target);
+    explicit World3D(FrameBuffer& target, const std::filesystem::path& sceneFile = L"scenes/boxes.json");
     void Update(float deltaTime) override;
     void OnResize(int width, int height) override;
     void OnMouseLook(int dx, int dy) override;

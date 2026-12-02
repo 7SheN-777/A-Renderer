@@ -15,6 +15,7 @@ class PhysicsWorld3D;
 class SceneObject3D
 {
 public:
+    virtual ~SceneObject3D();
     SceneObject3D(const SceneObject3D&) = delete;
     SceneObject3D& operator=(const SceneObject3D&) = delete;
     RigidBody3D* Body() { return m_body ? &*m_body : nullptr; }
@@ -30,7 +31,6 @@ public:
 
 protected:
     explicit SceneObject3D(Vec3f halfExtents) : m_halfExtents(halfExtents) {}
-    virtual ~SceneObject3D();
     Mesh3D m_mesh;
 
 private:
@@ -49,7 +49,7 @@ public:
 class Sphere3D final : public SceneObject3D
 {
 public:
-    explicit Sphere3D(float radius);
+    explicit Sphere3D(float radius, Color color = {245,165,74,255});
     float Radius() const { return m_radius; }
 
 private:

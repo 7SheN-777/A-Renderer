@@ -30,7 +30,7 @@ Box3D::Box3D(Vec3f halfExtents) : SceneObject3D(halfExtents)
     addFace(0,1,5,4, {168,121,195,255});
 }
 
-Sphere3D::Sphere3D(float radius) : SceneObject3D({radius, radius, radius}), m_radius(radius)
+Sphere3D::Sphere3D(float radius, Color color) : SceneObject3D({radius, radius, radius}), m_radius(radius)
 {
     if (!(radius > 0 && std::isfinite(radius)))
         throw std::invalid_argument("Sphere radius must be finite and positive");
@@ -58,12 +58,12 @@ Sphere3D::Sphere3D(float radius) : SceneObject3D({radius, radius, radius}), m_ra
     {
         const Vec3f normal = p / radius;
         const float shade = 0.48f + 0.52f * Max(0.0f, Dot(normal, light));
-        m_mesh.vertexColors.push_back({uint8_t(245 * shade),
-            uint8_t(165 * shade), uint8_t(74 * shade), 255});
+        m_mesh.vertexColors.push_back({uint8_t(color.r * shade),
+            uint8_t(color.g * shade), uint8_t(color.b * shade), color.a});
     }
     auto triangle = [&](size_t a, size_t b, size_t c)
     {
-        m_mesh.triangles.push_back({{a,b,c}, {245,165,74,255}});
+        m_mesh.triangles.push_back({{a,b,c}, color});
     };
     for (size_t slice = 0; slice < slices; ++slice)
     {

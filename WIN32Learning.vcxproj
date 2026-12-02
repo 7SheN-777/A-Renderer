@@ -147,7 +147,7 @@
     <ClCompile Include="include\Renderer\Renderer3D.cpp" />
     <ClCompile Include="include\Scene\DemoScene.cpp" />
     <ClCompile Include="include\Scene\Objects\SceneObject3D.cpp" />
-    <ClCompile Include="include\Scene\LoadBoxScene.cpp" />
+    <ClCompile Include="include\Scene\LoadScene3D.cpp" />
     <ClCompile Include="include\Scene\Scene3D.cpp" />
     <ClCompile Include="include\World\World3D.cpp" />
   </ItemGroup>
@@ -190,8 +190,9 @@
   </ImportGroup>
   <ItemGroup>
     <None Include="scenes\boxes.json" />
+    <None Include="scenes\binary-star.json" />
   </ItemGroup>
-  <Target Name="CopyBoxScene" AfterTargets="Build">
-    <Copy SourceFiles="$(ProjectDir)scenes\boxes.json" DestinationFolder="$(OutDir)scenes" SkipUnchangedFiles="true" />
+  <Target Name="CopyScenes" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)scenes\boxes.json;$(ProjectDir)scenes\binary-star.json" DestinationFolder="$(OutDir)scenes" SkipUnchangedFiles="true" />
   </Target>
 </Project>

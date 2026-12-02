@@ -73,7 +73,7 @@
     <ClCompile Include="include\Scene\Objects\SceneObject3D.cpp">
       <Filter>Scene\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="include\Scene\LoadBoxScene.cpp">
+    <ClCompile Include="include\Scene\LoadScene3D.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="include\Scene\Scene3D.cpp">
@@ -183,5 +183,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="scenes\boxes.json" />
+    <None Include="scenes\binary-star.json" />
   </ItemGroup>
 </Project>

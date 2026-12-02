@@ -1,0 +1,18 @@
+{
+  "gravity": {
+    "type": "newtonian", "G": 6.67430e-11, "softeningLength": 0,
+    "siUnits": {
+      "metersPerLengthUnit": 1e9,
+      "kilogramsPerMassUnit": 2.5e29,
+      "secondsPerTimeUnit": 10000
+    }
+  },
+  "objects": [
+    { "shape": "sphere", "body": "dynamic", "mass": 8, "radius": 0.38,
+      "position": [-1, 0, 0], "velocity": [0, -0.8611555544086613, 0],
+      "color": [255, 178, 80], "friction": 0 },
+    { "shape": "sphere", "body": "dynamic", "mass": 4, "radius": 0.28,
+      "position": [2, 0, 0], "velocity": [0, 1.7223111088173226, 0],
+      "color": [126, 191, 255], "friction": 0 }
+  ]
+}

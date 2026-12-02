@@ -1,6 +1,7 @@
 #include "World3D.h"
 
-World3D::World3D(FrameBuffer& target) : m_target(target), m_renderer(target)
+World3D::World3D(FrameBuffer& target, const std::filesystem::path& sceneFile)
+    : m_target(target), m_renderer(target), m_scene(sceneFile)
 {
     m_camera.position = Vec3f{std::sin(0.55f), 0.45f, std::cos(0.55f)} * 6.5f;
 }

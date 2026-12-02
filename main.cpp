@@ -14,10 +14,22 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 		return 1;
 
 	WorldKind kind = WorldKind::TwoD;
+	std::filesystem::path sceneFile = L"scenes/boxes.json";
 	for (int i = 1; i < argc; ++i)
 	{
 		const std::wstring_view arg(argv[i]);
-		if (arg == L"--3d")
+		if (arg == L"--scene")
+		{
+			if (++i == argc || std::wstring_view(argv[i]).substr(0, 2) == L"--")
+			{
+				LocalFree(argv);
+				MessageBoxW(nullptr, L"--scene requires a JSON file path", L"Scene selection", MB_ICONERROR);
+				return 1;
+			}
+			sceneFile = argv[i];
+			kind = WorldKind::ThreeD;
+		}
+		else if (arg == L"--3d")
 			kind = WorldKind::ThreeD;
 		else if (arg == L"--2d")
 			kind = WorldKind::TwoD;
@@ -41,7 +53,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	std::unique_ptr<IWorld> world;
 	try
 	{
-		world = CreateWorld(kind, fb);
+		world = CreateWorld(kind, fb, sceneFile);
 	}
 	catch (const std::exception& error)
 	{
