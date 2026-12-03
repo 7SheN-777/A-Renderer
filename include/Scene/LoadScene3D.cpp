@@ -1,3 +1,5 @@
+#include "Physics/Integrator/VelocityVerlet3D.h"
+#include "Physics/Integrator/Leapfrog3D.h"
 #include "Scene3D.h"
 #include "Physics/Dynamics/GravityModel3D.h"
 #include <winrt/Windows.Data.Json.h>
@@ -59,6 +61,13 @@ Scene3D::Scene3D(const std::filesystem::path& sceneFile)
     try
     {
         const auto scene = JsonObject::Parse(winrt::to_hstring(text));
+        const auto integrator = scene.GetNamedString(L"integrator", L"semiImplicitEuler");
+        if (integrator == L"leapfrog")
+            m_physics.SetIntegrator(std::make_unique<Leapfrog3D>());
+        else if (integrator == L"velocityVerlet")
+            m_physics.SetIntegrator(std::make_unique<VelocityVerlet3D>());
+        else if (integrator != L"semiImplicitEuler")
+            throw std::runtime_error("Unknown integrator; expected semiImplicitEuler, velocityVerlet or leapfrog");
         if (scene.HasKey(L"gravity"))
         {
             location = path.u8string() + " gravity";

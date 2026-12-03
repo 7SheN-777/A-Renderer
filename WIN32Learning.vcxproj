@@ -137,6 +137,10 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="include\Physics\Collision\SAT.cpp" />
+    <ClCompile Include="include\Physics\Integrator\SemiImplicitEuler3D.cpp" />
+    <ClCompile Include="include\Physics\Integrator\SplitIntegrator3D.cpp" />
+    <ClCompile Include="include\Physics\Integrator\VelocityVerlet3D.cpp" />
+    <ClCompile Include="include\Physics\Integrator\Leapfrog3D.cpp" />
     <ClCompile Include="include\Physics\Dynamics\PhysicsWorld3D.cpp" />
     <ClCompile Include="include\Physics\Solver\ContactSolver3D.cpp" />
     <ClCompile Include="include\Physics\PhysicsWorld.cpp" />
@@ -159,6 +163,14 @@
     <ClInclude Include="include\Physics\Collision\SAT.h" />
     <ClInclude Include="include\Physics\Dynamics\PhysicsWorld3D.h" />
     <ClInclude Include="include\Physics\Dynamics\RigidBody3D.h" />
+    <ClInclude Include="include\Physics\Forces\IForceGenerator3D.h" />
+    <ClInclude Include="include\Physics\Forces\GravityModel3D.h" />
+    <ClInclude Include="include\Physics\Forces\SpringForce3D.h" />
+    <ClInclude Include="include\Physics\Integrator\IIntegrator3D.h" />
+    <ClInclude Include="include\Physics\Integrator\SemiImplicitEuler3D.h" />
+    <ClInclude Include="include\Physics\Integrator\SplitIntegrator3D.h" />
+    <ClInclude Include="include\Physics\Integrator\VelocityVerlet3D.h" />
+    <ClInclude Include="include\Physics\Integrator\Leapfrog3D.h" />
     <ClInclude Include="include\Physics\Dynamics\GravityModel3D.h" />
     <ClInclude Include="include\Physics\Dynamics\InertiaTensor.h" />
     <ClInclude Include="include\Physics\Integrator\BackwardEuler.h" />
@@ -191,8 +203,9 @@
   <ItemGroup>
     <None Include="scenes\boxes.json" />
     <None Include="scenes\binary-star.json" />
+    <None Include="scenes\solar-system.json" />
   </ItemGroup>
   <Target Name="CopyScenes" AfterTargets="Build">
-    <Copy SourceFiles="$(ProjectDir)scenes\boxes.json;$(ProjectDir)scenes\binary-star.json" DestinationFolder="$(OutDir)scenes" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)scenes\boxes.json;$(ProjectDir)scenes\binary-star.json;$(ProjectDir)scenes\solar-system.json" DestinationFolder="$(OutDir)scenes" SkipUnchangedFiles="true" />
   </Target>
 </Project>

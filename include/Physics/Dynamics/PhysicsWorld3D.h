@@ -6,7 +6,8 @@
 #include <vector>
 #include <memory>
 
-class GravityModel3D;
+#include "GravityModel3D.h"
+#include "Physics/Integrator/IIntegrator3D.h"
 
 class SceneObject3D;
 
@@ -15,6 +16,8 @@ class PhysicsWorld3D
 public:
     PhysicsWorld3D();
     void SetGravityModel(std::unique_ptr<GravityModel3D> model);
+    void AddForceGenerator(std::unique_ptr<IForceGenerator3D> generator);
+    void SetIntegrator(std::unique_ptr<IIntegrator3D> integrator);
     ~PhysicsWorld3D();
     PhysicsWorld3D(const PhysicsWorld3D&) = delete;
     PhysicsWorld3D& operator=(const PhysicsWorld3D&) = delete;
@@ -30,5 +33,7 @@ private:
 
     std::vector<SceneObject3D*> m_objects;
     std::unique_ptr<GravityModel3D> m_gravity;
+    std::vector<std::unique_ptr<IForceGenerator3D>> m_generators;
+    std::unique_ptr<IIntegrator3D> m_integrator;
     double m_accumulator = 0;
 };

@@ -4,40 +4,30 @@
 #include <algorithm>
 #include <stdexcept>
 
-#include "InertiaTensor.h"
+#include "Physics/Integrator/SemiImplicitEuler3D.h"
 #include "Physics/Solver/ContactSolver3D.h"
 
-namespace
+PhysicsWorld3D::PhysicsWorld3D() : m_integrator(std::make_unique<SemiImplicitEuler3D>())
 {
-    void AdvanceOrientation(SceneObject3D& object, RigidBody3D& body, float dt)
-    {
-        const Vec3f omega = body.AngularVelocity();
-        const float speed = Length(omega);
-        if (speed == 0) return;
-
-        const OBB oldPose = object.Bounds();
-        const Vec3f inv = body.LocalInverseInertia();
-        const Vec3f momentum = ApplyTensor(oldPose, {1/inv.x, 1/inv.y, 1/inv.z}, omega);
-        const Vec3f axis = omega / speed;
-        const float c = std::cos(speed * dt), s = std::sin(speed * dt);
-        auto rotate = [&](Vec3f v) {
-            return v*c + Cross(axis,v)*s + axis*(Dot(axis,v)*(1-c));
-        };
-        const Vec3f x = Normalize(rotate(oldPose.axes[0]));
-        const Vec3f z = Normalize(Cross(x, rotate(oldPose.axes[1])));
-        const Vec3f y = Cross(z, x);
-        object.orientation = {{{x.x,y.x,z.x,0}, {x.y,y.y,z.y,0},
-                               {x.z,y.z,z.z,0}, {0,0,0,1}}};
-        body.SetAngularVelocity(ApplyTensor(object.Bounds(), inv, momentum));
-    }
+    SetGravityModel(std::make_unique<UniformGravity3D>());
 }
-
-PhysicsWorld3D::PhysicsWorld3D() : m_gravity(std::make_unique<UniformGravity3D>()) {}
 
 void PhysicsWorld3D::SetGravityModel(std::unique_ptr<GravityModel3D> model)
 {
     if (!model) throw std::invalid_argument("Gravity model must be present");
     m_gravity = std::move(model);
+}
+
+void PhysicsWorld3D::AddForceGenerator(std::unique_ptr<IForceGenerator3D> generator)
+{
+    if (!generator) throw std::invalid_argument("Missing force generator");
+    m_generators.push_back(std::move(generator));
+}
+
+void PhysicsWorld3D::SetIntegrator(std::unique_ptr<IIntegrator3D> integrator)
+{
+    if (!integrator) throw std::invalid_argument("Missing integrator");
+    m_integrator = std::move(integrator);
 }
 
 PhysicsWorld3D::~PhysicsWorld3D()
@@ -77,6 +67,8 @@ RigidBody3D& PhysicsWorld3D::Attach(SceneObject3D& object, float inverseMass)
 void PhysicsWorld3D::Detach(SceneObject3D& object)
 {
     if (object.m_physicsWorld != this) return;
+    m_generators.erase(std::remove_if(m_generators.begin(), m_generators.end(),
+        [&](const auto& generator) { return generator->References(object); }), m_generators.end());
     m_objects.erase(std::find(m_objects.begin(), m_objects.end(), &object));
     object.m_physicsWorld = nullptr;
     object.m_body.reset();
@@ -97,19 +89,14 @@ void PhysicsWorld3D::Update(double elapsedSeconds)
 
 void PhysicsWorld3D::Step(float dt)
 {
-    m_gravity->AccumulateForces(m_objects);
-    for (SceneObject3D* object : m_objects)
-    {
-        auto& body = *object->m_body;
-        if (body.m_inverseMass > 0)
-        {
-            const Vec3f acceleration = body.m_force * body.m_inverseMass;
-            body.m_velocity = body.m_velocity + acceleration * dt;
-            object->position = object->position + body.m_velocity * dt;
-            AdvanceOrientation(*object, body, dt);
-        }
-        body.m_force = {};
-    }
-
+    m_integrator->Step(m_objects, dt, [&](const std::vector<BodyState3D>& state, std::vector<BodyLoad3D>& loads) {
+        loads.assign(state.size(), {});
+        for (size_t i = 0; i < state.size(); ++i)
+            loads[i].force = state[i].identity->Body()->m_force;
+        m_gravity->Accumulate(state, loads);
+        for (const auto& generator : m_generators)
+            generator->Accumulate(state, loads);
+    });
+    for (auto* object : m_objects) object->Body()->m_force = {};
     ContactSolver3D::Solve(m_objects);
 }
